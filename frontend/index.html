@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>.              
+<head>
+  <title>គណិតវិទ្យាទី១២</title>
+  <link rel="stylesheet" href="index.css">
+  <script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'code']
+    }
+  };
+  </script>
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="top-header">
+        <div class="container">
+            <h1>គណិតវិទ្យាទី១២</h1>
+            <p>AI Mathematics Generator for Cambodian Grade 12</p>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <div class="container nav-wrapper">
+            <div class="tabs-group">
+                <button class="tab-btn active" onclick="showTab(event, 'practice')">📖 Practice</button>
+                <button class="tab-btn" onclick="showTab(event, 'history')">🕒 History</button>
+                <button class="tab-btn" onclick="showTab(event, 'progress')">📈 Progress</button>
+            </div>
+            <div class="utilities-group">
+                <div class="theme-switch">
+                    <button id="themeBtn" class="btn-icon-toggle" onclick="toggleTheme()">🌙</button>
+                </div>
+
+                <div class="auth-btn">
+                    <button class="btn-login" onclick="openAuth('login')">Log In</button>
+                    <button class="btn-signup" onclick="openAuth('signup')">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- PRACTICE TAB -->
+         <div id="practice" class="tab-content">
+            <section class="card control-card">
+                <h3>Generate Exercise</h3>
+                <div class="control-row">
+                    <div class="input-group">
+                        <label>Topic</label>
+                        <select id="topic">
+                            <option value=""  disabled selected hidden>Select a topic</option> 
+                            <option value="Derivatives">ខ្សែកោង</option>
+                            <option value="Integrals">អាំងតេក្រាល</option>
+                            <option value="Curve">សមីការឌីផេរ៉ងស្យែល</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Difficulty</label>
+                        <select id="difficulty">
+                            <option value=""  disabled selected hidden>Select the difficulty</option>
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="generateExercise()">Generate Exercise</button>
+                </div>
+            </section>
+
+            <section class="card display-card">
+                <div id="placeholder" class="empty-state">
+                    <div class="icon">📖</div>
+                    <h3>No exercise yet</h3>
+                    <p>Generate an exercise to get started!</p>
+                </div>
+                
+                <!-- Exercise Area-->
+                <div id="exerciseArea" style="display:none;">
+                    <div class="card-header">
+                        <span class="badge">Exercise</span>
+                        <button class="btn-edit" id="editExbtn" onclick="enableEdit('exercise')">✏️ Edit/Correct</button>
+                    </div>
+                    <div id="loadingExercise" class="loader" style="display:none;">
+                        <span class="spinner"></span>
+                        កំពុងបង្កើតលំហាត់...
+                    </div>
+                    <div id="exercise" class="math-container"></div>
+
+                    <!-- Submit and cancel -->
+                    <div id="exToolbar" class="edit-toolbar" style="display:none;">
+                        <div class="toolbar-btns">
+                            <button class="btn-cancel" onclick="cancelEdit('exercise')">Cancel</button>
+                            <button class="btn-submit" onclick="submitToAdmin('exercise')">Submit to Admin</button>
+                        </div>
+                    </div>
+                    <!-- Generate Exercise-->
+                    
+                    <div class="action-bar" id="ansAction">
+                        <button class="btn-secondary" onclick="generateAnswer()">Generate Answer</button>
+                    </div>
+
+                    <div id="answerArea" style="display:none;">
+                        <div class="card-header">
+                            <span class="badge success">Answer</span>
+                            <button class="btn-edit" onclick="enableEdit('answer')">✏️ Edit/Correct</button>
+                        </div>
+                         <div id="loadingAnswer" class="loader" style="display:none;">
+                            <span class="spinner"></span>
+                            កំពុងបង្កើតចម្លើយ...
+                        </div>
+                        <div id="answer" class="math-container"></div>
+
+                        <div id="exToolbar" class="edit-toolbar" style="display:none;">
+                        <div class="toolbar-btns">
+                            <button class="btn-cancel" onclick="cancelEdit('answer')">Cancel</button>
+                            <button class="btn-submit" onclick="submitToAdmin('answer')">Submit to Admin</button>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+            </section>
+         </div>
+
+        <!-- HISTORY TAB -->
+         <div id="history" class="tab-content" style="display:none;">
+            <section class="card">
+                <div id="historyEmpty" class="empty-state">
+                    <div class="icon">🕒</div>
+                    <h3>No history yet</h3>
+                </div>
+                <ul id="historyList" class="history-list"></ul>
+            </section>
+         </div>
+
+        <!-- PROGRESS TAB -->
+         <div id="progress" class="tab-content" style="display:none;">
+            <div class="stats-grid">
+                <div class="stat-card blue-grad">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-value" id="totalExercises">0</div>
+                    <div class="stat-label">TOTAL ATTEMPTS</div>
+                </div>
+                <div class="stat-card orange-grad">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="dayStreak">1</div>
+                    <div class="stat-label">DAY STREAK</div>
+                </div>
+            </div>
+
+            <section class="card chart-card">
+                <div class="card-header-row">
+                    <div class="accent-line"></div>
+                    <h3>Performance by Topic</h3>
+                </div>
+                <div style="height: 300px; padding: 20px;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </section>
+
+            <div class="goal-card">
+                <p>💡 <strong>Pro Tip:</strong> Keep practicing Calculus to improve your streak!</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Feedback submitted to Admin!</div>
+  <script src="index.js"></script>
+
+</body>
+</html>
