@@ -1,0 +1,20 @@
+import { renderChart } from './chart.js';
+
+const CHART_TAB = 'progress';
+const CHART_RENDER_DELAY_MS = 50;
+
+export function showTab(event, tabName) {
+    document.querySelectorAll('.tab-content').forEach((el) => {
+        el.style.display = 'none';
+    });
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.remove('active');
+    });
+
+    document.getElementById(tabName).style.display = 'block';
+    event.currentTarget.classList.add('active');
+
+    if (tabName === CHART_TAB) {
+        setTimeout(renderChart, CHART_RENDER_DELAY_MS);
+    }
+}

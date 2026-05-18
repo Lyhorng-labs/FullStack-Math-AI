@@ -1,0 +1,26 @@
+import { initTheme, toggleTheme } from './theme.js';
+import { showTab } from './tabs.js';
+import { generateExercise, generateAnswer } from './exercise.js';
+import { enableEdit, cancelEdit, submitToAdmin } from './editing.js';
+
+const actions = {
+    toggleTheme: () => toggleTheme(),
+    generateExercise: () => generateExercise(),
+    generateAnswer: () => generateAnswer(),
+    showTab: (event, target) => showTab(event, target),
+    enableEdit: (_event, target) => enableEdit(target),
+    cancelEdit: (_event, target) => cancelEdit(target),
+    submitToAdmin: (_event, target) => submitToAdmin(target),
+};
+
+document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-action]');
+    if (!trigger) return;
+
+    const handler = actions[trigger.dataset.action];
+    if (!handler) return;
+
+    handler(event, trigger.dataset.target);
+});
+
+document.addEventListener('DOMContentLoaded', initTheme);

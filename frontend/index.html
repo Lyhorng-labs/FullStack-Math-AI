@@ -30,13 +30,13 @@
     <nav class="tab-nav">
         <div class="container nav-wrapper">
             <div class="tabs-group">
-                <button class="tab-btn active" onclick="showTab(event, 'practice')">📖 Practice</button>
-                <button class="tab-btn" onclick="showTab(event, 'history')">🕒 History</button>
-                <button class="tab-btn" onclick="showTab(event, 'progress')">📈 Progress</button>
+                <button class="tab-btn active" data-action="showTab" data-target="practice">📖 Practice</button>
+                <button class="tab-btn" data-action="showTab" data-target="history">🕒 History</button>
+                <button class="tab-btn" data-action="showTab" data-target="progress">📈 Progress</button>
             </div>
             <div class="utilities-group">
                 <div class="theme-switch">
-                    <button id="themeBtn" class="btn-icon-toggle" onclick="toggleTheme()">🌙</button>
+                    <button id="themeBtn" class="btn-icon-toggle" data-action="toggleTheme">🌙</button>
                 </div>
 
                 <div class="auth-btn">
@@ -71,7 +71,7 @@
                             <option value="Hard">Hard</option>
                         </select>
                     </div>
-                    <button class="btn-primary" onclick="generateExercise()">Generate Exercise</button>
+                    <button class="btn-primary" data-action="generateExercise">Generate Exercise</button>
                 </div>
             </section>
 
@@ -86,7 +86,7 @@
                 <div id="exerciseArea" style="display:none;">
                     <div class="card-header">
                         <span class="badge">Exercise</span>
-                        <button class="btn-edit" id="editExbtn" onclick="enableEdit('exercise')">✏️ Edit/Correct</button>
+                        <button class="btn-edit" id="editExbtn" data-action="enableEdit" data-target="exercise">✏️ Edit/Correct</button>
                     </div>
                     <div id="loadingExercise" class="loader" style="display:none;">
                         <span class="spinner"></span>
@@ -97,20 +97,20 @@
                     <!-- Submit and cancel -->
                     <div id="exToolbar" class="edit-toolbar" style="display:none;">
                         <div class="toolbar-btns">
-                            <button class="btn-cancel" onclick="cancelEdit('exercise')">Cancel</button>
-                            <button class="btn-submit" onclick="submitToAdmin('exercise')">Submit to Admin</button>
+                            <button class="btn-cancel" data-action="cancelEdit" data-target="exercise">Cancel</button>
+                            <button class="btn-submit" data-action="submitToAdmin" data-target="exercise">Submit to Admin</button>
                         </div>
                     </div>
                     <!-- Generate Exercise-->
                     
                     <div class="action-bar" id="ansAction">
-                        <button class="btn-secondary" onclick="generateAnswer()">Generate Answer</button>
+                        <button class="btn-secondary" data-action="generateAnswer">Generate Answer</button>
                     </div>
 
                     <div id="answerArea" style="display:none;">
                         <div class="card-header">
                             <span class="badge success">Answer</span>
-                            <button class="btn-edit" onclick="enableEdit('answer')">✏️ Edit/Correct</button>
+                            <button class="btn-edit" data-action="enableEdit" data-target="answer">✏️ Edit/Correct</button>
                         </div>
                          <div id="loadingAnswer" class="loader" style="display:none;">
                             <span class="spinner"></span>
@@ -120,8 +120,8 @@
 
                         <div id="exToolbar" class="edit-toolbar" style="display:none;">
                         <div class="toolbar-btns">
-                            <button class="btn-cancel" onclick="cancelEdit('answer')">Cancel</button>
-                            <button class="btn-submit" onclick="submitToAdmin('answer')">Submit to Admin</button>
+                            <button class="btn-cancel" data-action="cancelEdit" data-target="answer">Cancel</button>
+                            <button class="btn-submit" data-action="submitToAdmin" data-target="answer">Submit to Admin</button>
                         </div>
                     </div>
                     </div>
@@ -172,7 +172,7 @@
     </main>
 
     <div id="toast" class="toast">Feedback submitted to Admin!</div>
-  <script src="index.js"></script>
+  <script type="module" src="js/main.js"></script>
 
 </body>
 </html>
