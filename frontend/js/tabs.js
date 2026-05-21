@@ -12,8 +12,10 @@ export function showTab(event, tabName) {
     });
 
     document.getElementById(tabName).style.display = 'block';
-    event.currentTarget.classList.add('active');
-
+    const clickedBtn = event.target.closest('.tab-btn');
+    if (clickedBtn) {
+        clickedBtn.classList.add('active');
+    }
     if (tabName === CHART_TAB) {
         setTimeout(renderChart, CHART_RENDER_DELAY_MS);
     }

@@ -1,4 +1,5 @@
 import {showToast} from './toast.js'
+import {supabase} from './api.js'
 //creating an object box of DOM Element Cache
 let els={};
 
@@ -43,6 +44,9 @@ export function openAuth(view='login'){ // view ='login' sets up Default Paramet
 }
 
 export function closeAuth(){
+    if (document.activeElement) {
+        document.activeElement.blur(); 
+    }
     els.overlay.classList.remove('active');
     els.overlay.setAttribute('aria-hidden', 'true');
     clearErrors();
@@ -66,7 +70,7 @@ function togglePassword(btn){
     btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
     btn.textContent = showing ? '👁' : '🙈';
 }
-function handleSignup(e){
+async function handleSignup(e){
     e.preventDefault();
     const name = document.getElementById('signup-fullname').value.trim();
     const emailInput= document.getElementById('signup-email');
@@ -78,8 +82,34 @@ function handleSignup(e){
         validatePassword(password);
     if (error) return showError(els.signupError, error);
 
+    const res= await supabase.auth.signUp({
+        email: emailInput.value.trim(),
+        password: password
+    }); 
+    if (res.error){
+        return showError(els.signupError, res.error.message);
+    }
     closeAuth();
     showToast(`Account created. Welcome, ${name}!`);
+}
+async function handleLogin(e){
+    e.preventDefault();
+    const emailInput= document.getElementById('signup-email');
+    const password= document.getElementById('signup-password').value;
+
+    if (!emailInput.value || !password){
+        return showError(els.loginError, "Please enter both email and password.");
+    }
+
+    const res= await supabase.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: password
+    }); 
+    if (res.error){
+        return showError(els.loginError, res.error.message);
+    }
+    closeAuth();
+    showToast(` Welcome back, ${name}!`);
 }
 
 function validateEmail(input){

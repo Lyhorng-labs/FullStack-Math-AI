@@ -17,6 +17,7 @@ const actions = {
 };
 
 document.addEventListener('click', (event) => {
+    //This tell if user click icon or img, if it has data-action att okay, if not, travel up the html to its parents
     const trigger = event.target.closest('[data-action]');
     if (!trigger) return;
 

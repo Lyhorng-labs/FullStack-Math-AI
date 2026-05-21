@@ -628,6 +628,10 @@ select:focus-visible {
 .password-field input{
     padding-right: 2.75rem;
 }
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear{
+    display: none;
+}
 .toggle-password {
     position: absolute;
     right: 0.5rem;

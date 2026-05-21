@@ -1,4 +1,5 @@
 import { API_BASE } from './config.js';
+import {SUPABASE_URL, SUPABASE_ANON_KEY} from './config.js'
 
 export async function fetchExercise({ topic, difficulty }) {
     const res = await fetch(`${API_BASE}/generate-exercise`, {
@@ -17,3 +18,5 @@ export async function fetchAnswer(exercise) {
     });
     return res.json();
 }
+
+export const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
