@@ -94,8 +94,8 @@ async function handleSignup(e){
 }
 async function handleLogin(e){
     e.preventDefault();
-    const emailInput= document.getElementById('signup-email');
-    const password= document.getElementById('signup-password').value;
+    const emailInput= document.getElementById('login-email');
+    const password= document.getElementById('login-password').value;
 
     if (!emailInput.value || !password){
         return showError(els.loginError, "Please enter both email and password.");
