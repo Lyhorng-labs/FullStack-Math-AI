@@ -5,6 +5,9 @@
     --primary-soft: #e0e9ff;
     --success: #16a34a;
     --success-soft: #dcfce7;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --danger-soft: #fee2e2;
     --bg: #f3f6f8;
     --text-main: #0f172a;
     --text-muted: #64748b;
@@ -31,6 +34,9 @@
     --primary-soft: #1e2a4a;
     --success: #22c55e;
     --success-soft: #14532d;
+    --danger: #f87171;
+    --danger-hover: #fca5a5;
+    --danger-soft: #3f1d1d;
     --bg: #0b1220;
     --text-main: #e2e8f0;
     --text-muted: #94a3b8;
@@ -188,6 +194,45 @@ html, body {
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
 }
+
+.btn-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn-logout .btn-logout-icon {
+    transition: transform 0.2s ease;
+}
+.btn-logout:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+.btn-logout:hover .btn-logout-icon {
+    transform: translateX(2px);
+}
+.btn-logout:active {
+    transform: translateY(0);
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--danger-hover);
+}
+.btn-logout:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+}
+.btn-logout[hidden] { display: none; }
 
 /* Cards */
 .card {
