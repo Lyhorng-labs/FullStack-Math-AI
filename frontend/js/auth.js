@@ -11,7 +11,8 @@ export function initAuth(){
         loginForm: document.getElementById('auth-login'),
         signupForm: document.getElementById('auth-signup'),
         loginError: document.getElementById('login-error'),
-        signupError: document.getElementById('signup-error')
+        signupError: document.getElementById('signup-error'),
+        
     }
 
     document.getElementById('go-to-signup')?.addEventListener('click', ()=> openAuth('signup'));
@@ -142,4 +143,22 @@ function clearErrors() {
     //     n.textContent = '';
     //     n.classList.remove('visible');
     // });
+}
+supabase.auth.onAuthStateChange((event, session)=>{
+    const loginBtn = document.querySelector('.btn-login');
+    const signupBtn = document.querySelector('.btn-signup');
+    const logoutBtn = document.querySelector('.btn-logout');
+    const loggedIn = !!session;
+    if (loginBtn) loginBtn.hidden = loggedIn;
+    if (signupBtn) signupBtn.hidden = loggedIn;
+    if (logoutBtn) logoutBtn.hidden = !loggedIn;
+});
+
+export async function handleLogout(){
+    const {error} = await supabase.auth.signOut();
+    if (error){
+        showToast(`Error signing out: ${error.message}`);
+        return;
+    }
+    showToast("Logged out successfully.");
 }

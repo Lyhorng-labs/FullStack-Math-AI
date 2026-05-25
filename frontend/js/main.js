@@ -2,7 +2,7 @@ import { initTheme, toggleTheme } from './theme.js';
 import { showTab } from './tabs.js';
 import { generateExercise, generateAnswer } from './exercise.js';
 import { enableEdit, cancelEdit, submitToAdmin } from './editing.js';
-import { initAuth, openAuth, closeAuth } from './auth.js';
+import { initAuth, openAuth, closeAuth, handleLogout } from './auth.js';
 
 const actions = {
     toggleTheme: () => toggleTheme(),
@@ -14,6 +14,7 @@ const actions = {
     submitToAdmin: (_event, target) => submitToAdmin(target),
     openAuth: (_event, target) => openAuth(target),
     closeAuth: () => closeAuth(),
+    handleLogout: () => handleLogout(),
 };
 
 document.addEventListener('click', (event) => {
