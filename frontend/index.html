@@ -54,209 +54,210 @@
             </div>
         </div>
     </nav>
-
-    <main class="container">
-        <!-- PRACTICE TAB -->
-         <div id="practice" class="tab-content">
-            <section class="card control-card">
-                <h3>Generate Exercise</h3>
-                <div class="control-row">
-                    <div class="input-group">
-                        <label>Topic</label>
-                        <select id="topic">
-                            <option value=""  disabled selected hidden>Select a topic</option> 
-                            <option value="Derivatives">ខ្សែកោង</option>
-                            <option value="Integrals">អាំងតេក្រាល</option>
-                            <option value="Curve">សមីការឌីផេរ៉ងស្យែល</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label>Difficulty</label>
-                        <select id="difficulty">
-                            <option value=""  disabled selected hidden>Select the difficulty</option>
-                            <option value="Easy">Easy</option>
-                            <option value="Medium">Medium</option>
-                            <option value="Hard">Hard</option>
-                        </select>
-                    </div>
-                    <button class="btn-primary" data-action="generateExercise">Generate Exercise</button>
-                </div>
-            </section>
-
-            <section class="card display-card">
-                <div id="placeholder" class="empty-state">
-                    <div class="icon">📖</div>
-                    <h3>No exercise yet</h3>
-                    <p>Generate an exercise to get started!</p>
-                </div>
-                
-                <!-- Exercise Area-->
-                <div id="exerciseArea" style="display:none;">
-                    <div class="card-header">
-                        <span class="badge">Exercise</span>
-                        <button class="btn-edit" id="editExbtn" data-action="enableEdit" data-target="exercise">✏️ Edit/Correct</button>
-                    </div>
-                    <div id="loadingExercise" class="loader" style="display:none;">
-                        <span class="spinner"></span>
-                        កំពុងបង្កើតលំហាត់...
-                    </div>
-                    <div id="exercise" class="math-container"></div>
-
-                    <!-- Submit and cancel -->
-                    <div id="exToolbar" class="edit-toolbar" style="display:none;">
-                        <div class="toolbar-btns">
-                            <button class="btn-cancel" data-action="cancelEdit" data-target="exercise">Cancel</button>
-                            <button class="btn-submit" data-action="submitToAdmin" data-target="exercise">Submit to Admin</button>
+    <div id="main-app">
+        <main class="container">
+            <!-- PRACTICE TAB -->
+            <div id="practice" class="tab-content">
+                <section class="card control-card">
+                    <h3>Generate Exercise</h3>
+                    <div class="control-row">
+                        <div class="input-group">
+                            <label>Topic</label>
+                            <select id="topic">
+                                <option value=""  disabled selected hidden>Select a topic</option> 
+                                <option value="Derivatives">ខ្សែកោង</option>
+                                <option value="Integrals">អាំងតេក្រាល</option>
+                                <option value="Curve">សមីការឌីផេរ៉ងស្យែល</option>
+                            </select>
                         </div>
+                        <div class="input-group">
+                            <label>Difficulty</label>
+                            <select id="difficulty">
+                                <option value=""  disabled selected hidden>Select the difficulty</option>
+                                <option value="Easy">Easy</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" data-action="generateExercise">Generate Exercise</button>
                     </div>
-                    <!-- Generate Exercise-->
+                </section>
+
+                <section class="card display-card">
+                    <div id="placeholder" class="empty-state">
+                        <div class="icon">📖</div>
+                        <h3>No exercise yet</h3>
+                        <p>Generate an exercise to get started!</p>
+                    </div>
                     
-                    <div class="action-bar" id="ansAction">
-                        <button class="btn-secondary" data-action="generateAnswer">Generate Answer</button>
-                    </div>
-
-                    <div id="answerArea" style="display:none;">
+                    <!-- Exercise Area-->
+                    <div id="exerciseArea" style="display:none;">
                         <div class="card-header">
-                            <span class="badge success">Answer</span>
-                            <button class="btn-edit" data-action="enableEdit" data-target="answer">✏️ Edit/Correct</button>
+                            <span class="badge">Exercise</span>
+                            <button class="btn-edit" id="editExbtn" data-action="enableEdit" data-target="exercise">✏️ Edit/Correct</button>
                         </div>
-                         <div id="loadingAnswer" class="loader" style="display:none;">
+                        <div id="loadingExercise" class="loader" style="display:none;">
                             <span class="spinner"></span>
-                            កំពុងបង្កើតចម្លើយ...
+                            កំពុងបង្កើតលំហាត់...
                         </div>
-                        <div id="answer" class="math-container"></div>
+                        <div id="exercise" class="math-container"></div>
 
-                        <div id="ansToolbar" class="edit-toolbar" style="display:none;">
+                        <!-- Submit and cancel -->
+                        <div id="exToolbar" class="edit-toolbar" style="display:none;">
                             <div class="toolbar-btns">
-                                <button class="btn-cancel" data-action="cancelEdit" data-target="answer">Cancel</button>
-                                <button class="btn-submit" data-action="submitToAdmin" data-target="answer">Submit to Admin</button>
+                                <button class="btn-cancel" data-action="cancelEdit" data-target="exercise">Cancel</button>
+                                <button class="btn-submit" data-action="submitToAdmin" data-target="exercise">Submit to Admin</button>
+                            </div>
+                        </div>
+                        <!-- Generate Exercise-->
+                        
+                        <div class="action-bar" id="ansAction">
+                            <button class="btn-secondary" data-action="generateAnswer">Generate Answer</button>
+                        </div>
+
+                        <div id="answerArea" style="display:none;">
+                            <div class="card-header">
+                                <span class="badge success">Answer</span>
+                                <button class="btn-edit" data-action="enableEdit" data-target="answer">✏️ Edit/Correct</button>
+                            </div>
+                            <div id="loadingAnswer" class="loader" style="display:none;">
+                                <span class="spinner"></span>
+                                កំពុងបង្កើតចម្លើយ...
+                            </div>
+                            <div id="answer" class="math-container"></div>
+
+                            <div id="ansToolbar" class="edit-toolbar" style="display:none;">
+                                <div class="toolbar-btns">
+                                    <button class="btn-cancel" data-action="cancelEdit" data-target="answer">Cancel</button>
+                                    <button class="btn-submit" data-action="submitToAdmin" data-target="answer">Submit to Admin</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </section>
-         </div>
+                </section>
+            </div>
 
-        <!-- HISTORY TAB -->
-         <div id="history" class="tab-content" style="display:none;">
-            <section class="card">
-                <div id="historyEmpty" class="empty-state">
-                    <div class="icon">🕒</div>
-                    <h3>No history yet</h3>
-                </div>
-                <ul id="historyList" class="history-list"></ul>
-            </section>
-         </div>
+            <!-- HISTORY TAB -->
+            <div id="history" class="tab-content" style="display:none;">
+                <section class="card">
+                    <div id="historyEmpty" class="empty-state">
+                        <div class="icon">🕒</div>
+                        <h3>No history yet</h3>
+                    </div>
+                    <ul id="historyList" class="history-list"></ul>
+                </section>
+            </div>
 
-        <!-- PROGRESS TAB -->
-         <div id="progress" class="tab-content" style="display:none;">
-            <div class="stats-grid">
-                <div class="stat-card blue-grad">
-                    <div class="stat-icon">📖</div>
-                    <div class="stat-value" id="totalExercises">0</div>
-                    <div class="stat-label">TOTAL ATTEMPTS</div>
+            <!-- PROGRESS TAB -->
+            <div id="progress" class="tab-content" style="display:none;">
+                <div class="stats-grid">
+                    <div class="stat-card blue-grad">
+                        <div class="stat-icon">📖</div>
+                        <div class="stat-value" id="totalExercises">0</div>
+                        <div class="stat-label">TOTAL ATTEMPTS</div>
+                    </div>
+                    <div class="stat-card orange-grad">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="dayStreak">1</div>
+                        <div class="stat-label">DAY STREAK</div>
+                    </div>
                 </div>
-                <div class="stat-card orange-grad">
-                    <div class="stat-icon">🔥</div>
-                    <div class="stat-value" id="dayStreak">1</div>
-                    <div class="stat-label">DAY STREAK</div>
+
+                <section class="card chart-card">
+                    <div class="card-header-row">
+                        <div class="accent-line"></div>
+                        <h3>Performance by Topic</h3>
+                    </div>
+                    <div style="height: 300px; padding: 20px;">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </section>
+
+                <div class="goal-card">
+                    <p>💡 <strong>Pro Tip:</strong> Keep practicing Calculus to improve your streak!</p>
                 </div>
             </div>
 
-            <section class="card chart-card">
-                <div class="card-header-row">
-                    <div class="accent-line"></div>
-                    <h3>Performance by Topic</h3>
-                </div>
-                <div style="height: 300px; padding: 20px;">
-                    <canvas id="performanceChart"></canvas>
-                </div>
-            </section>
+            <!-- Login and Sign up -->
+        <div id="auth-overlay" class="auth-overlay" aria-hidden="true">
+            <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+                <button type="button" class="auth-close" data-action="closeAuth" aria-label="Close">×</button>
 
-            <div class="goal-card">
-                <p>💡 <strong>Pro Tip:</strong> Keep practicing Calculus to improve your streak!</p>
+                <div id="log-in-section">
+                    <h2 id="auth-title">Welcome Back</h2>
+                    <p id="auth-subtitle">Sign in to track your math progress</p>
+
+                    <form id="auth-login" novalidate>
+                        <div class="form-group">
+                            <label for="login-email">Email address</label>
+                            <input type="email" id="login-email" required placeholder="example@gmail.com" autocomplete="email">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="password-field">
+                                <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" minlength="6">
+                                <button type="button" class="toggle-password" data-target="login-password" aria-label="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="form-error" id="login-error" role="alert"></div>
+                        <div class="forgot">
+                            <a href="#" class="forgot-link">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="auth-submit-btn">Log In</button>
+                    </form>
+
+                    <div class="auth-divider"><span>or</span></div>
+                    <button type="button" id="google-login-btn" class="google-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="18" height="18">
+                            Continue with Google
+                    </button>
+
+                    <div class="auth-toggle">
+                        <span>Don't have an account?</span>
+                        <button type="button" id="go-to-signup" class="link-btn">Sign Up</button>
+                    </div>
+                </div>
+
+                <div id="sign-up" class="hidden">
+                    <h2>Create Account</h2>
+                    <p>Join Math 12 to save your streaks</p>
+
+                    <form id="auth-signup" novalidate>
+                        <div class="form-group">
+                            <label for="signup-fullname">Full Name</label>
+                            <input type="text" id="signup-fullname" required autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email address</label>
+                            <input type="email" id="signup-email" required placeholder="example@gmail.com" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <div class="password-field">
+                                <input type="password" id="signup-password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
+                                <button type="button" class="toggle-password" data-target="signup-password" aria-label="Show password">👁</button>
+                            </div>
+                        </div>
+                        <div class="form-error" id="signup-error" role="alert"></div>
+                        <button type="submit" class="auth-submit-btn">Register</button>
+                    </form>
+                    <div class="auth-divider"><span>or</span></div>
+                    <button type="button" id="google-signup-btn" class="google-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="18" height="18">
+                            Sign up with Google
+                    </button>
+
+                    <div class="auth-toggle">
+                        <span>Already have an account?</span>
+                        <button type="button" id="go-to-login" class="link-btn">Log In</button>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <!-- Login and Sign up -->
-    <div id="auth-overlay" class="auth-overlay" aria-hidden="true">
-        <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-            <button type="button" class="auth-close" data-action="closeAuth" aria-label="Close">×</button>
-
-            <div id="log-in-section">
-                <h2 id="auth-title">Welcome Back</h2>
-                <p id="auth-subtitle">Sign in to track your math progress</p>
-
-                <form id="auth-login" novalidate>
-                    <div class="form-group">
-                        <label for="login-email">Email address</label>
-                        <input type="email" id="login-email" required placeholder="example@gmail.com" autocomplete="email">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="login-password">Password</label>
-                        <div class="password-field">
-                            <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" minlength="6">
-                            <button type="button" class="toggle-password" data-target="login-password" aria-label="Show password">👁</button>
-                        </div>
-                    </div>
-                    <div class="form-error" id="login-error" role="alert"></div>
-                    <div class="forgot">
-                        <a href="#" class="forgot-link">Forgot password?</a>
-                    </div>
-
-                    <button type="submit" class="auth-submit-btn">Log In</button>
-                </form>
-
-                <div class="auth-divider"><span>or</span></div>
-                <button type="button" id="google-login-btn" class="google-btn">
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="18" height="18">
-                        Continue with Google
-                </button>
-
-                <div class="auth-toggle">
-                    <span>Don't have an account?</span>
-                    <button type="button" id="go-to-signup" class="link-btn">Sign Up</button>
-                </div>
-            </div>
-
-            <div id="sign-up" class="hidden">
-                <h2>Create Account</h2>
-                <p>Join Math 12 to save your streaks</p>
-
-                <form id="auth-signup" novalidate>
-                    <div class="form-group">
-                        <label for="signup-fullname">Full Name</label>
-                        <input type="text" id="signup-fullname" required autocomplete="name">
-                    </div>
-                    <div class="form-group">
-                        <label for="signup-email">Email address</label>
-                        <input type="email" id="signup-email" required placeholder="example@gmail.com" autocomplete="email">
-                    </div>
-                    <div class="form-group">
-                        <label for="signup-password">Password</label>
-                        <div class="password-field">
-                            <input type="password" id="signup-password" required autocomplete="new-password" minlength="6" placeholder="At least 6 characters">
-                            <button type="button" class="toggle-password" data-target="signup-password" aria-label="Show password">👁</button>
-                        </div>
-                    </div>
-                    <div class="form-error" id="signup-error" role="alert"></div>
-                    <button type="submit" class="auth-submit-btn">Register</button>
-                </form>
-                <div class="auth-divider"><span>or</span></div>
-                <button type="button" id="google-signup-btn" class="google-btn">
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" width="18" height="18">
-                        Sign up with Google
-                </button>
-
-                <div class="auth-toggle">
-                    <span>Already have an account?</span>
-                    <button type="button" id="go-to-login" class="link-btn">Log In</button>
-                </div>
-            </div>
-        </div>
+        </main>
     </div>
-    </main>
     
 
 

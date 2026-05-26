@@ -2,11 +2,19 @@ import { IS_TESTING, MOCK_DELAY_MS } from './config.js';
 import { state } from './state.js';
 import { typeset } from './mathjax.js';
 import { fetchExercise, fetchAnswer } from './api.js';
+import { isLoggedIn, openAuth } from './auth.js';
+import { showToast } from './toast.js';
 
 const MOCK_EXERCISE = 'តេស្ដសាកល្បង រកដេរីវេរនៃអនុគមន៍​$f(x) = x^3 - 3x + 2$';
 const MOCK_ANSWER = "ចម្លើយ៖ $f'(x) = 3x^2 - 3$";
 
 export async function generateExercise() {
+    if (!isLoggedIn()) {
+        showToast('Please log in or sign up to generate an exercise.');
+        openAuth('login');
+        return;
+    }
+
     const loader = document.getElementById('loadingExercise');
     const display = document.getElementById('exercise');
     const placeholder = document.getElementById('placeholder');
@@ -68,6 +76,23 @@ export async function generateAnswer() {
     } finally {
         loader.style.display = 'none';
     }
+}
+
+export function resetExerciseUI() {
+    state.currentExercise = '';
+    state.currentAnswer = '';
+
+    const display = document.getElementById('exercise');
+    const answer = document.getElementById('answer');
+    const placeholder = document.getElementById('placeholder');
+    const exerciseArea = document.getElementById('exerciseArea');
+    const answerArea = document.getElementById('answerArea');
+
+    if (display) display.innerText = '';
+    if (answer) answer.innerText = '';
+    if (exerciseArea) exerciseArea.style.display = 'none';
+    if (answerArea) answerArea.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'block';
 }
 
 function recordAttempt(topic) {

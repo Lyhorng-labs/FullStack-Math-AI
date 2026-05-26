@@ -1,7 +1,13 @@
 import {showToast} from './toast.js'
 import {supabase} from './api.js'
+import {resetExerciseUI} from './exercise.js'
 //creating an object box of DOM Element Cache
 let els={};
+let currentSession = null;
+
+export function isLoggedIn(){
+    return currentSession !== null;
+}
 
 export function initAuth(){
     els ={
@@ -41,22 +47,28 @@ export function initAuth(){
         const {data, error}= await supabase.auth.getSession();
         if (error) console.error("Error loading session", error.message);
 
-        updateAuthUI(!!data.session);
+        currentSession = data.session || null;
+        updateAuthUI(currentSession !== null);
     }
     checkCurrentSession();
 
-    supabase.auth.onAuthStateChange((_event, session) => updateAuthUI(!!session));
+    supabase.auth.onAuthStateChange((_event, session) => {
+        currentSession = session || null;
+        updateAuthUI(currentSession !== null);
+    });
 }
 
 function updateAuthUI(loggedIn){
     const loginBtn = document.querySelector('.btn-login');
     const signupBtn = document.querySelector('.btn-signup');
     const logoutBtn = document.querySelector('.btn-logout');
+    
     if (loginBtn) loginBtn.hidden = loggedIn;
     if (signupBtn) signupBtn.hidden = loggedIn;
     if (logoutBtn) logoutBtn.hidden = !loggedIn;
+    
 }
-//Double bang (!!) is about ture or false
+
 
 export function openAuth(view='login'){ // view ='login' sets up Default Parameter
     clearErrors();
@@ -175,5 +187,6 @@ async function handleLogout(){
         showToast(`Error signing out: ${error.message}`);
         return;
     }
+    resetExerciseUI();
     showToast("Logged out successfully.");
 }
