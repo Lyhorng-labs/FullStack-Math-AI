@@ -98,7 +98,7 @@ export function resetExerciseUI() {
 function recordAttempt(topic) {
     state.userStats.total += 1;
     if (state.userStats.topics[topic] !== undefined) {
-        state.userStats.topics[topic] += 5;
+        state.userStats.topics[topic] += 1;
     }
 }
 

@@ -3,10 +3,14 @@ import { showTab } from './tabs.js';
 import { generateExercise, generateAnswer } from './exercise.js';
 import { enableEdit, cancelEdit, submitToAdmin } from './editing.js';
 import { initAuth, openAuth, closeAuth } from './auth.js';
+import { recordExerciseGeneration } from './progression.js';
 
 const actions = {
     toggleTheme: () => toggleTheme(),
-    generateExercise: () => generateExercise(),
+    generateExercise: async () => {
+        generateExercise();
+        await recordExerciseGeneration();
+    },
     generateAnswer: () => generateAnswer(),
     showTab: (event, target) => showTab(event, target),
     enableEdit: (_event, target) => enableEdit(target),
@@ -14,7 +18,6 @@ const actions = {
     submitToAdmin: (_event, target) => submitToAdmin(target),
     openAuth: (_event, target) => openAuth(target),
     closeAuth: () => closeAuth(),
-    handleLogout: () => handleLogout(),
 };
 
 document.addEventListener('click', (event) => {

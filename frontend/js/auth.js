@@ -1,6 +1,7 @@
 import {showToast} from './toast.js'
 import {supabase} from './api.js'
 import {resetExerciseUI} from './exercise.js'
+import {loadDashboard} from './progression.js'
 //creating an object box of DOM Element Cache
 let els={};
 let currentSession = null;
@@ -55,6 +56,7 @@ export function initAuth(){
     supabase.auth.onAuthStateChange((_event, session) => {
         currentSession = session || null;
         updateAuthUI(currentSession !== null);
+        loadDashboard();
     });
 }
 

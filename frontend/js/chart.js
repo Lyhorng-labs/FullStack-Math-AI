@@ -12,8 +12,6 @@ export function renderChart() {
 
     if (chartInstance) chartInstance.destroy();
 
-    updateStatCards();
-
     const colors = readThemeColors();
     const labels = Object.keys(state.userStats.topics);
     const dataValues = labels.map((label) => state.userStats.topics[label] || 0);
@@ -23,7 +21,7 @@ export function renderChart() {
         data: {
             labels,
             datasets: [{
-                label: 'Accuracy',
+                label: 'Questions',
                 data: dataValues,
                 backgroundColor: colors.primary,
                 hoverBackgroundColor: colors.primaryHover,
@@ -33,13 +31,6 @@ export function renderChart() {
         },
         options: buildChartOptions(colors),
     });
-}
-
-function updateStatCards() {
-    const totalEl = document.getElementById('totalExercises');
-    const streakEl = document.getElementById('dayStreak');
-    if (totalEl) totalEl.innerText = state.userStats.total;
-    if (streakEl) streakEl.innerText = state.userStats.streak;
 }
 
 function readThemeColors() {
@@ -63,8 +54,7 @@ function buildChartOptions(colors) {
         scales: {
             y: {
                 beginAtZero: true,
-                max: 100,
-                ticks: { stepSize: 25, color: colors.textMuted },
+                ticks: { precision: 0, color: colors.textMuted },
                 grid: { color: colors.border, borderDash: [5, 5] },
             },
             x: {
@@ -82,7 +72,10 @@ function buildChartOptions(colors) {
                 borderWidth: 1,
                 displayColors: false,
                 callbacks: {
-                    label: (context) => `accuracy: ${context.raw}`,
+                    label: (context) => {
+                        const count = context.raw;
+                        return `${count} question${count === 1 ? '' : 's'}`;
+                    },
                 },
             },
         },
