@@ -12,11 +12,14 @@ export function initAuth(){
         signupForm: document.getElementById('auth-signup'),
         loginError: document.getElementById('login-error'),
         signupError: document.getElementById('signup-error'),
+        logoutBtn: document.querySelector(".btn-logout")
         
     }
 
     document.getElementById('go-to-signup')?.addEventListener('click', ()=> openAuth('signup'));
     document.getElementById('go-to-login')?.addEventListener('click', ()=>openAuth('login'));
+    
+    
 
     els.overlay.addEventListener('click', (e) =>{
         if(e.target === els.overlay) closeAuth();
@@ -32,8 +35,28 @@ export function initAuth(){
 
     els.loginForm.addEventListener('submit', handleLogin);
     els.signupForm.addEventListener('submit', handleSignup);
+    els.logoutBtn?.addEventListener('click', handleLogout);
 
+    async function checkCurrentSession(){
+        const {data, error}= await supabase.auth.getSession();
+        if (error) console.error("Error loading session", error.message);
+
+        updateAuthUI(!!data.session);
+    }
+    checkCurrentSession();
+
+    supabase.auth.onAuthStateChange((_event, session) => updateAuthUI(!!session));
 }
+
+function updateAuthUI(loggedIn){
+    const loginBtn = document.querySelector('.btn-login');
+    const signupBtn = document.querySelector('.btn-signup');
+    const logoutBtn = document.querySelector('.btn-logout');
+    if (loginBtn) loginBtn.hidden = loggedIn;
+    if (signupBtn) signupBtn.hidden = loggedIn;
+    if (logoutBtn) logoutBtn.hidden = !loggedIn;
+}
+//Double bang (!!) is about ture or false
 
 export function openAuth(view='login'){ // view ='login' sets up Default Parameter
     clearErrors();
@@ -110,7 +133,7 @@ async function handleLogin(e){
         return showError(els.loginError, res.error.message);
     }
     closeAuth();
-    showToast(` Welcome back, ${name}!`);
+    showToast(` Welcome back !`);
 }
 
 function validateEmail(input){
@@ -144,17 +167,9 @@ function clearErrors() {
     //     n.classList.remove('visible');
     // });
 }
-supabase.auth.onAuthStateChange((event, session)=>{
-    const loginBtn = document.querySelector('.btn-login');
-    const signupBtn = document.querySelector('.btn-signup');
-    const logoutBtn = document.querySelector('.btn-logout');
-    const loggedIn = !!session;
-    if (loginBtn) loginBtn.hidden = loggedIn;
-    if (signupBtn) signupBtn.hidden = loggedIn;
-    if (logoutBtn) logoutBtn.hidden = !loggedIn;
-});
 
-export async function handleLogout(){
+
+async function handleLogout(){
     const {error} = await supabase.auth.signOut();
     if (error){
         showToast(`Error signing out: ${error.message}`);

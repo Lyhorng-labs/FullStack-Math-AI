@@ -2,7 +2,7 @@ import { initTheme, toggleTheme } from './theme.js';
 import { showTab } from './tabs.js';
 import { generateExercise, generateAnswer } from './exercise.js';
 import { enableEdit, cancelEdit, submitToAdmin } from './editing.js';
-import { initAuth, openAuth, closeAuth, handleLogout } from './auth.js';
+import { initAuth, openAuth, closeAuth } from './auth.js';
 
 const actions = {
     toggleTheme: () => toggleTheme(),
