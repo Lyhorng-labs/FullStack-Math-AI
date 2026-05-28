@@ -1,7 +1,8 @@
 import { state } from './state.js';
 import { typeset } from './mathjax.js';
 import { showToast } from './toast.js';
-import { API_BASE, supabase } from './api.js';
+import { supabase } from './api.js';
+import { API_BASE } from './config.js'
 
 export function enableEdit(targetId) {
     const display = document.getElementById(targetId);
@@ -28,7 +29,7 @@ export function cancelEdit(targetId) {
     if (targetId === 'exercise') display.innerText = state.currentExercise;
 }
 
-export function submitToAdmin(targetId) {
+export async function submitToAdmin(targetId) {
     const display = document.getElementById(targetId);
     const proposedText= display.textContent.trim();
 

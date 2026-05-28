@@ -1,5 +1,6 @@
 import {showToast} from './toast.js'
 import {supabase} from './api.js'
+import {API_BASE} from './config.js'
 import {resetExerciseUI} from './exercise.js'
 import {loadDashboard} from './progression.js'
 //creating an object box of DOM Element Cache
@@ -50,13 +51,21 @@ export function initAuth(){
 
         currentSession = data.session || null;
         updateAuthUI(currentSession !== null);
+
+        if (currentSession) {
+            trackUserSession();
+        }
     }
     checkCurrentSession();
 
-    supabase.auth.onAuthStateChange((_event, session) => {
+    supabase.auth.onAuthStateChange((event, session) => {
         currentSession = session || null;
         updateAuthUI(currentSession !== null);
         loadDashboard();
+
+        if (currentSession && event === 'SIGNED_IN') {
+            trackUserSession();
+        }
     });
 }
 
@@ -191,4 +200,36 @@ async function handleLogout(){
     }
     resetExerciseUI();
     showToast("Logged out successfully.");
+}
+
+async function trackUserSession() {
+    try {
+       
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+
+        const userId = session.user.id;
+
+        const ipResponse = await fetch('https://ipapi.co/json/');
+        const ipData = await ipResponse.json();
+
+        const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+        const deviceType = isMobile ? 'mobile' : 'desktop';
+
+        await fetch(`${API_BASE}/log-analytics`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                userId: userId,
+                country: ipData.country_code, 
+                region: ipData.region,        
+                deviceType: deviceType
+            })
+        });
+
+        console.log("✅ User analytics logged securely.");
+
+    } catch (error) {
+        console.warn("Analytics blocked or failed. Ignoring.", error.message);
+    }
 }

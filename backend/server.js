@@ -1,6 +1,6 @@
 require("dotenv").config();
 const { createClient }= require('@supabase/supabase-js');
-const supabase= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
+const supabase= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 const express= require('express');
 const cors= require('cors')
 const PORT=process.env.PORT;
@@ -60,6 +60,32 @@ app.post("/submit-edit", async (req, res)=>{
   }catch(error){
     console.error("Error submitting edit:", error.message);
     res.status(500).json({ error: "Failed to submit edit to the moderation queue." });
+  }
+});
+
+app.post("/log-analytics", async (req, res) =>{
+  try{
+    const { userId, country, region, deviceType }= req.body;
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized: Missing user ID." });
+    }
+
+    // Insert into the Global Tracker table
+    const { error } = await supabase
+      .from('admin_user_analytics')
+      .insert({
+        user_id: userId,
+        country: country || 'Unknown',
+        region: region || 'Unknown',
+        device_type: deviceType || 'desktop'
+      });
+
+    if (error) throw error;
+
+    res.json({ message: "Analytics logged successfully!" });
+  } catch(error){
+    console.error("Error logging analytics:", error.message);
+    res.status(200).json({ error: "Analytics skipped." });
   }
 });
 
