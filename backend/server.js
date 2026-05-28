@@ -1,4 +1,6 @@
 require("dotenv").config();
+const { createClient }= require('@supabase/supabase-js');
+const supabase= createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 const express= require('express');
 const cors= require('cors')
 const PORT=process.env.PORT;
@@ -31,6 +33,33 @@ app.post("/generate-exercise", async (req, res)=>{
     res.status(500).json({
       error: "Failed to generate exercise"
     });
+  }
+});
+
+app.post("/submit-edit", async (req, res)=>{
+  try {
+    const {userId, contentType, originalText, proposedText }=req.body;
+    if (!proposedText || proposedText.trim() === "") {
+      return res.status(400).json({ error: "Bad Request: Proposed text cannot be empty." });
+    }
+
+    //Insert into the staging area
+    const {error}= await supabase
+      .from('pending_edits')
+      .insert({
+        user_id: userId,
+        content_type: contentType, 
+        original_text: originalText,
+        proposed_text: proposedText,
+        status: 'pending'
+      });
+    
+    if (error) throw error;
+
+    res.json({message: "Edit submitted successfully! It is now pending admin review."});
+  }catch(error){
+    console.error("Error submitting edit:", error.message);
+    res.status(500).json({ error: "Failed to submit edit to the moderation queue." });
   }
 });
 
