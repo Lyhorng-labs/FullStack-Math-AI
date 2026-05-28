@@ -21,19 +21,18 @@ async function generateExercise(userId, topic, difficulty){
     // data: historyData = const historyData = res.data;
     const { data: historyData, error: fetchError }= await supabase
         .from('exercise_history')
-        .from('excersie_content')
-        .from('user_id', userId)
-        .from('topic', topic)
-        .order('generated-at', { ascending: false})
+        .select('exercise_content')
+        .eq('user_id', userId)
+        .eq('topic', topic)
+        .order('generated_at', { ascending: false})
         .limit(5);
 
     if (fetchError){
-        console.error("Faild to fetch exercise history: ", fetchError);
-        return []
+        console.error("Failed to fetch exercise history: ", fetchError);
     }
     let historyConstraint="";
     if (historyData && historyData.length >0){
-        const pastProblem= historyData.map((row, index)=>
+        const pastProblems= historyData.map((row, index)=>
             `${index + 1}. ${row.exercise_content}`).join('\n');
         historyConstraint = `\nCRITICAL RULE: You MUST NOT generate any of the following exact exercises or near-identical variations:\n${pastProblems}\n`;
     }
