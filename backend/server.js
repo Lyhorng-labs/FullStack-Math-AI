@@ -13,8 +13,11 @@ app.use(express.json())//work as a translator by intercept, check, tanslate, att
 
 app.post("/generate-exercise", async (req, res)=>{
   try{
-    const {topic, difficulty}= req.body;
-    const exercise= await generateExercise(topic, difficulty);
+    const {userId, topic, difficulty}= req.body;
+    if (!userId){
+      return res.status(401).json({ error: "Unauthorized: You must be logged in to generate exercises."})
+    }
+    const exercise= await generateExercise(userId, topic, difficulty);
     res.json({
       exercise
     });

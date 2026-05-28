@@ -1,6 +1,8 @@
 //set up
 //work as a translator
 const { GoogleGenerativeAI} = require("@google/generative-ai"); 
+const { createClient } = require('@supabase/supabase-js');
+
 const genAI= new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 //Choosing the brain
@@ -8,9 +10,33 @@ const model = genAI.getGenerativeModel({
     model: "gemini-3-flash-preview",
 });
 
-async function generateExercise(topic, difficulty){
-    
+const supabase=createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_KEY
+);
 
+async function generateExercise(userId, topic, difficulty){
+    
+    //Fetch recent history
+    // data: historyData = const historyData = res.data;
+    const { data: historyData, error: fetchError }= await supabase
+        .from('exercise_history')
+        .from('excersie_content')
+        .from('user_id', userId)
+        .from('topic', topic)
+        .order('generated-at', { ascending: false})
+        .limit(5);
+
+    if (fetchError){
+        console.error("Faild to fetch exercise history: ", fetchError);
+        return []
+    }
+    let historyConstraint="";
+    if (historyData && historyData.length >0){
+        const pastProblem= historyData.map((row, index)=>
+            `${index + 1}. ${row.exercise_content}`).join('\n');
+        historyConstraint = `\nCRITICAL RULE: You MUST NOT generate any of the following exact exercises or near-identical variations:\n${pastProblems}\n`;
+    }
     const prompt=`
         You are a top professional Grade 12 mathematic teacher in Cambodia.
 
@@ -19,6 +45,8 @@ async function generateExercise(topic, difficulty){
         Topic: ${topic}
 
         Difficulty: ${difficulty}
+
+        ${historyConstraint}
 
         "Please provide the exercise in Khmer. Use plain text only (no Markdown like ### or **).
         Wrap all math formulas in single dollar signs like $f(x)$.
@@ -41,7 +69,19 @@ async function generateExercise(topic, difficulty){
     `;
     const result=await model.generateContent(prompt);
     const response=await result.response;
-    return response.text();
+    const finalExerciseText= response.text();
+
+    const { error: insertError } = await supabase
+        .from('exercise_history')
+        .insert({
+            user_id: userId,
+            topic: topic,
+            exercise_content: finalExerciseText
+        });
+    if (insertError) {
+        console.error("Failed to save new exercise to history:", insertError.message);
+    } 
+    return finalExerciseText;
 }
 
 async function generateAnswer(exercise){

@@ -1,11 +1,17 @@
 import { API_BASE } from './config.js';
 import {SUPABASE_URL, SUPABASE_ANON_KEY} from './config.js'
 
-export async function fetchExercise({ topic, difficulty }) {
+export async function fetchExercise({topic, difficulty }) {
+    const { data: { session } } = await supabase.auth.getSesstion();
+    if (!session) {
+        console.error("User is not logged in!");
+        return { error: "You must be logged in to generate exercises." };
+    }
+    const userId = session.user.id;
     const res = await fetch(`${API_BASE}/generate-exercise`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, difficulty }),
+        body: JSON.stringify({userId, topic, difficulty }),
     });
     return res.json();
 }
