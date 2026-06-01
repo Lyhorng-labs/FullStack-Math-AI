@@ -11,8 +11,8 @@ const app = express();
 app.use(cors());
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
-app.use("/", aiRoutes);
-app.use("/", adminRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.listen(PORT, () => {
   console.log(`server is running on port ${PORT}`);
