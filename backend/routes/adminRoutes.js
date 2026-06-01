@@ -57,29 +57,89 @@ router.get('/dashboard-stats', async (req, res)=>{
       .from('Student_progression')
       .select('user_id, total_attempts, day_streak, last_active_date');
 
-    //fetch daily activity
+    //fetch daily activity + regions (single source)
     const { data: activityData, error: activityError }= await supabaseAdmin
       .from('admin_user_analytics')
-      .select('session_start, device_type');
+      .select('user_id, session_start, device_type, region, country');
 
-    const { data: regionData, error: regionError } = await supabaseAdmin
-      .from('admin_user_analytics')
-      .select('region');
+    //fetch auth users (email + banned flag) for the student table
+    const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
 
-    if (countError || topicError || studentError || activityError || regionError) {
-      console.error("Supabase Error:", { countError, topicError, studentError, activityError, regionError });
+    if (countError || topicError || studentError || activityError || usersError) {
+      console.error("Supabase Error:", { countError, topicError, studentError, activityError, usersError });
       return res.status(500).json({ error: "Failed to fetch database records" });
     }
+
+    const users = (usersData?.users || []).map(u => ({
+      id: u.id,
+      email: u.email,
+      created_at: u.created_at,
+      banned: !!u.banned_until
+    }));
 
     res.status(200).json({
       totalStudents: studentCount,
       rawTopics: topicData,
       studentStats: studentData,
       rawActivity: activityData,
-      rawRegions: regionData
+      users
         });
   }catch(error){
     console.error("Admin API Error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get('/pending-edits', async (req, res) => {
+  try {
+    const { data: edits, error: editsError } = await supabaseAdmin
+      .from('pending_edits')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false });
+
+    if (editsError) {
+      console.error("Supabase Error:", editsError);
+      return res.status(500).json({ error: "Failed to fetch pending edits" });
+    }
+
+    const { data: usersData } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+    const emailById = new Map((usersData?.users || []).map(u => [u.id, u.email]));
+
+    const enriched = (edits || []).map(e => ({
+      ...e,
+      user_email: emailById.get(e.user_id) || '—'
+    }));
+
+    res.status(200).json({ edits: enriched });
+  } catch (error) {
+    console.error("Pending edits API Error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.patch('/pending-edits/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: "Status must be 'approved' or 'rejected'." });
+    }
+
+    const { error } = await supabaseAdmin
+      .from('pending_edits')
+      .update({ status })
+      .eq('id', id);
+
+    if (error) {
+      console.error("Supabase Error:", error);
+      return res.status(500).json({ error: "Failed to update edit." });
+    }
+
+    res.status(200).json({ message: `Edit ${status}.` });
+  } catch (error) {
+    console.error("Update edit API Error:", error);
     res.status(500).json({ error: "Internal server error" });
   }
 });

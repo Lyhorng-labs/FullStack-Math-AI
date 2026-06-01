@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">Σ</div>
+            <div>
+                MathTutor
+                <span>Admin Console</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="#" class="nav-item active" data-view="overview">
+                <span class="icon">📊</span>
+                <span>Overview</span>
+            </a>
+            <a href="#" class="nav-item" data-view="students">
+                <span class="icon">👥</span>
+                <span>Students</span>
+            </a>
+            <a href="#" class="nav-item" data-view="topics">
+                <span class="icon">📚</span>
+                <span>Topics</span>
+            </a>
+            <a href="#" class="nav-item" data-view="moderation">
+                <span class="icon">🛡️</span>
+                <span>Moderation</span>
+            </a>
+            <a href="#" class="nav-item" data-view="sessions">
+                <span class="icon">📈</span>
+                <span>Sessions</span>
+            </a>
+            <a href="#" class="nav-item" data-view="settings">
+                <span class="icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="side-footer">
+            <div class="admin-card">
+                <div class="avatar">AD</div>
+                <div>
+                    <div class="admin-name">Admin User</div>
+                    <div class="admin-email">admin@mathtutor.io</div>
+                </div>
+            </div>
+            <a class="sign-out" href="index.html">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="page-head">
+            <div>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+                <p id="pageSubtitle">User analytics and performance summary</p>
+            </div>
+            <div class="head-actions">
+                <button class="pill" id="dateLabel">Loading…</button>
+                <button class="pill" id="refreshBtn">Refresh</button>
+            </div>
+        </header>
+
+        <!-- ============ Overview ============ -->
+        <section class="view active" data-view="overview">
+            <div class="kpi-grid">
+                <article class="kpi-card">
+                    <div class="kpi-value" id="kpiTotalStudents">—</div>
+                    <div class="kpi-label">Total Students</div>
+                    <div class="kpi-sub">registered accounts</div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-value" id="kpiRetention">—</div>
+                    <div class="kpi-label">Day-2 Retention</div>
+                    <div class="kpi-sub">returned after signup</div>
+                </article>
+                <article class="kpi-card">
+                    <div class="kpi-value" id="kpiAttempts">—</div>
+                    <div class="kpi-label">Total Platform Attempts</div>
+                    <div class="kpi-sub">questions generated</div>
+                </article>
+            </div>
+
+            <article class="chart-card full map-card">
+                <h3>Students Around the World</h3>
+                <p>Each marker is a country with active students; size reflects session count</p>
+                <div id="worldMap" class="world-map"></div>
+            </article>
+
+            <div class="charts-grid">
+                <article class="chart-card">
+                    <h3>Daily Activity</h3>
+                    <p>Sessions over the past 7 days</p>
+                    <div class="chart-body"><canvas id="activityChart"></canvas></div>
+                </article>
+                <article class="chart-card">
+                    <h3>Topic Performance</h3>
+                    <p>Most generated math topics</p>
+                    <div class="chart-body"><canvas id="topicChart"></canvas></div>
+                </article>
+                <article class="chart-card">
+                    <h3>Traffic by Region</h3>
+                    <p>Sessions by Cambodian province</p>
+                    <div class="chart-body donut-wrap">
+                        <div class="donut-canvas"><canvas id="regionChart"></canvas></div>
+                        <ul class="legend" id="regionLegend"></ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ Students ============ -->
+        <section class="view" data-view="students">
+            <div class="table-card">
+                <header class="table-head">
+                    <div>
+                        <h3>Students</h3>
+                        <p id="studentCount">0 of 0 students</p>
+                    </div>
+                    <input type="search" id="studentSearch" placeholder="Search students…">
+                </header>
+                <div class="table-wrap">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>STUDENT</th>
+                                <th>REGION</th>
+                                <th>ATTEMPTS</th>
+                                <th>STREAK</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody">
+                            <tr><td colspan="5" class="empty">Loading students…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ Topics ============ -->
+        <section class="view" data-view="topics">
+            <div class="charts-grid two-col">
+                <article class="chart-card">
+                    <h3>Topic Performance</h3>
+                    <p>Question attempts by math topic</p>
+                    <div class="chart-body"><canvas id="topicsBarChart"></canvas></div>
+                </article>
+                <article class="chart-card">
+                    <h3>Topic Share</h3>
+                    <p>Distribution of generated topics</p>
+                    <div class="chart-body donut-wrap">
+                        <div class="donut-canvas"><canvas id="topicsPie"></canvas></div>
+                        <ul class="legend" id="topicsLegend"></ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ Moderation ============ -->
+        <section class="view" data-view="moderation">
+            <div class="table-card">
+                <header class="table-head">
+                    <div>
+                        <h3>Edit Suggestions</h3>
+                        <p id="moderationCount">Loading…</p>
+                    </div>
+                    <select id="moderationFilter" class="filter-select">
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="all">All</option>
+                    </select>
+                </header>
+                <div id="moderationList" class="moderation-list">
+                    <p class="empty">Loading edit suggestions…</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ Sessions ============ -->
+        <section class="view" data-view="sessions">
+            <article class="chart-card full">
+                <h3>Daily Activity</h3>
+                <p>Students &amp; sessions over the past 7 days</p>
+                <div class="chart-body tall"><canvas id="sessionsLineChart"></canvas></div>
+                <ul class="inline-legend">
+                    <li><span class="dot" style="background:#2f6bff"></span> Students</li>
+                    <li><span class="dot" style="background:#16a34a"></span> Sessions</li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- ============ Settings ============ -->
+        <section class="view" data-view="settings">
+            <article class="chart-card">
+                <h3>Settings</h3>
+                <p>Admin console preferences</p>
+                <div class="settings-body">
+                    <p class="empty">Settings panel coming soon.</p>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>
