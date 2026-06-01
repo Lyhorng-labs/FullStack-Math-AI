@@ -1,20 +1,31 @@
-import { state } from './state.js';
+import { supabase } from './api.js';
+import { API_BASE } from './config.js';
 
 let chartInstance = null;
+
+const TOPIC_LABELS = {
+    Curve: 'ខ្សែកោង',
+    Limit: 'លីមីត',
+    Integrals: 'អាំងតេក្រាល',
+    Differentials: 'សមីការឌីផេរ៉ងស្យែល',
+};
 
 export function hasChart() {
     return chartInstance !== null;
 }
 
-export function renderChart() {
+export async function renderChart() {
     const canvas = document.getElementById('performanceChart');
     if (!canvas) return;
 
     if (chartInstance) chartInstance.destroy();
 
+    const counts = await fetchTopicCounts();
+    const topicKeys = Object.keys(TOPIC_LABELS);
+    const labels = topicKeys.map(key => TOPIC_LABELS[key]);
+    const dataValues = topicKeys.map(key => counts[key] || 0);
+
     const colors = readThemeColors();
-    const labels = Object.keys(state.userStats.topics);
-    const dataValues = labels.map((label) => state.userStats.topics[label] || 0);
 
     chartInstance = new Chart(canvas.getContext('2d'), {
         type: 'bar',
@@ -31,6 +42,24 @@ export function renderChart() {
         },
         options: buildChartOptions(colors),
     });
+}
+
+async function fetchTopicCounts() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return {};
+    try {
+        const res = await fetch(`${API_BASE}/api/ai/topic-counts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: session.user.id }),
+        });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || 'Bad response');
+        return payload.counts || {};
+    } catch (e) {
+        console.error('Failed to fetch topic counts', e);
+        return {};
+    }
 }
 
 function readThemeColors() {

@@ -1,6 +1,8 @@
 import { renderChart } from './chart.js';
+import { loadHistory } from './history.js';
 
 const CHART_TAB = 'progress';
+const HISTORY_TAB = 'history';
 const CHART_RENDER_DELAY_MS = 50;
 
 export function showTab(event, tabName) {
@@ -18,5 +20,7 @@ export function showTab(event, tabName) {
     }
     if (tabName === CHART_TAB) {
         setTimeout(renderChart, CHART_RENDER_DELAY_MS);
+    } else if (tabName === HISTORY_TAB) {
+        loadHistory();
     }
 }

@@ -4,6 +4,7 @@ import { generateExercise, generateAnswer } from './exercise.js';
 import { enableEdit, cancelEdit, submitToAdmin } from './editing.js';
 import { initAuth, openAuth, closeAuth } from './auth.js';
 import { recordExerciseGeneration } from './progression.js';
+import { initChatbot, closeChat } from './chatbot.js';
 
 const actions = {
     toggleTheme: () => toggleTheme(),
@@ -18,6 +19,7 @@ const actions = {
     submitToAdmin: (_event, target) => submitToAdmin(target),
     openAuth: (_event, target) => openAuth(target),
     closeAuth: () => closeAuth(),
+    closeChat: () => closeChat(),
 };
 
 document.addEventListener('click', (event) => {
@@ -34,4 +36,5 @@ document.addEventListener('click', (event) => {
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initAuth();
+    initChatbot();
 });

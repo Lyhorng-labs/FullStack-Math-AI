@@ -37,34 +37,32 @@ async function generateExercise(userId, topic, difficulty){
         historyConstraint = `\nCRITICAL RULE: You MUST NOT generate any of the following exact exercises or near-identical variations:\n${pastProblems}\n`;
     }
     const prompt=`
-        You are a top professional Grade 12 mathematic teacher in Cambodia.
+        You are a top professional Grade 12 mathematics teacher in Cambodia.
 
-        Generate ONE mathematics exercise in Khmer languange.
+        Generate ONE mathematics exercise in Khmer.
 
         Topic: ${topic}
-
         Difficulty: ${difficulty}
-
         ${historyConstraint}
 
-        "Please provide the exercise in Khmer. Use plain text only (no Markdown like ### or **).
-        Wrap all math formulas in single dollar signs like $f(x)$.
-        Ensure there are no spaces between Khmer characters and the math dollar signs."
+        NOTE:
 
-        IMPORTANT RULE:
-        _ Use proper Khmer education writing
-        _ Use clean formatting
-        _ Generate ONLY the question
-        _ Do NOT generate solution
-        _ Do NOT generate final answer
-        Format Rules: > 
-        1. Wrap ALL math in LaTeX.
-        2. Use \\( ... \\) for inline math and \\[ ... \\] for centered equations.
-        3. Do NOT use any Markdown bold (**) or bullet points.
-        4. Use \\text{...} for Khmer words inside math formulas."
-        
-        Do not use English except mathematical notation.
+        IF the Topic is Limit, then generate 5 different questions. 
+        IF the Topic is Integrals, then generate 5 different questions. 
+        IF the Topic is Differentials, then generate 5 different questions. 
+        Else if the Topic is Curve, the exercise should be in exponential or polynormial or Logarithm or Natural Log in one of this form: Polynormial or Fraction
+        CONTENT RULES:
+        - Write only in Khmer. Do not use English except for math notation.
+        - Generate ONLY the question. Do NOT include the solution or the final answer.
+        - Use clean, proper Khmer education writing.
 
+        FORMAT RULES (very important):
+        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
+        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
+        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
+        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
+        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
+        - Output plain Khmer prose with math inserted using \\( ... \\) only.
     `;
     const result=await model.generateContent(prompt);
     const response=await result.response;
@@ -83,30 +81,69 @@ async function generateExercise(userId, topic, difficulty){
     return finalExerciseText;
 }
 
+async function explainSelection(selection, context, history) {
+    const historyText = Array.isArray(history) && history.length
+        ? history.map(m => `${m.role === 'user' ? 'សិស្ស' : 'គ្រូ'}: ${m.text}`).join('\n')
+        : '';
+
+    const prompt = `
+        ou are a Grade 12 mathematics teacher in Cambodia.
+
+    The student is studying the exercise/answer below:
+    ---
+    ${context || '(no context)'}
+    ---
+
+    The student has selected this part and is asking for an explanation:
+    "${selection}"
+
+    ${historyText ? `Previous conversation:\n${historyText}\n` : ''}
+
+    IMPORTANT RULES:
+    _ Just give them hint only
+    _ Answer in Khmer only (do not use English except for mathematical notation)
+    _ Explain directly, briefly, and clearly. Do NOT start with phrases like "What a great question" or "Excellent"
+    _ Do NOT repeat the student's question back to them
+    _ If it is a mathematical symbol, explain its exact meaning
+    _ If it is a solution step, explain why
+    _ If it is a Khmer word, explain its meaning in the mathematical context
+
+    FORMAT RULES (very important):
+    - All math formulas must be wrapped only in \( ... \) or \[ ... \].
+    - Do NOT use $...$.
+    - Use \text{...} only when placing Khmer words INSIDE a math formula. Never use \text{} outside math.
+    - Khmer punctuation such as "។", "៖", "៚" must be written as plain text. Never put them inside \text{} or \( ... \).
+    - Do NOT use Markdown (**, ##, bullets).
+
+    Now answer directly:
+    `;
+
+    const result = await model.generateContent(prompt);
+    const response = await result.response;
+    return response.text();
+}
+
 async function generateAnswer(exercise){
     const prompt=`
-        You are a Cambodian Grade 12 mathematic teacher.
+        You are a Cambodian Grade 12 mathematics teacher.
 
         Solve this Cambodian Grade 12 mathematics exercise.
-        
+
         Exercise:
         ${exercise}
 
-        "Please provide the exercise in Khmer. Use plain text only (no Markdown like ### or **).
-        Wrap all math formulas in single dollar signs like $f(x)$.
-        Ensure there are no spaces between Khmer characters and the math dollar signs."
+        CONTENT RULES:
+        - Write only in Khmer. Do not use English except for math notation.
+        - Show a clear step-by-step solution and explain why each step works.
+        - Include the final answer.
 
-        IMPORTANT RULE:
-        _ Use proper Khmer education writing
-        _ Show step-by-step solution and tell why?
-        _ Include final answer
-
-        Format Rules: > 
-        1. Wrap ALL math in LaTeX.
-        2. Use \\( ... \\) for inline math and \\[ ... \\] for centered equations.
-        3. Do NOT use any Markdown bold (**) or bullet points.
-        4. Use \\text{...} for Khmer words inside math formulas."
-        Do not use English except mathematical notation.
+        FORMAT RULES (very important):
+        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
+        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
+        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
+        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
+        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
+        - Output plain Khmer prose with math inserted using \\( ... \\) only.
     `;
     const result=await model.generateContent(prompt);
     const response=await result.response;
@@ -114,5 +151,6 @@ async function generateAnswer(exercise){
 }
 module.exports={
     generateExercise,
-    generateAnswer
+    generateAnswer,
+    explainSelection
 }

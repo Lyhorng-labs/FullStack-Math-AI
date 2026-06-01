@@ -96,7 +96,7 @@ router.get('/pending-edits', async (req, res) => {
       .from('pending_edits')
       .select('*')
       .eq('status', 'pending')
-      .order('created_at', { ascending: false });
+      .order('submitted_at', { ascending: false });
 
     if (editsError) {
       console.error("Supabase Error:", editsError);

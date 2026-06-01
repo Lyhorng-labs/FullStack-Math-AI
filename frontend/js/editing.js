@@ -27,6 +27,8 @@ export function cancelEdit(targetId) {
     if (toolbar) toolbar.style.display = 'none';
 
     if (targetId === 'exercise') display.innerText = state.currentExercise;
+    else if (targetId === 'answer') display.innerText = state.currentAnswer;
+    typeset(display);
 }
 
 export async function submitToAdmin(targetId) {
@@ -53,7 +55,7 @@ export async function submitToAdmin(targetId) {
             cancelEdit(targetId);
             return;
         }
-        const res = await fetch(`${API_BASE}/submit-edit`,{
+        const res = await fetch(`${API_BASE}/api/admin/submit-edit`,{
             method: 'POST',
             headers: { 'Content-Type' : 'application/json' },
             body: JSON.stringify({
@@ -72,9 +74,5 @@ export async function submitToAdmin(targetId) {
         console.error("Submission failed:", error);
         showToast("Failed to submit edit.");
     }
-    if (targetId === 'exercise') display.innerText = state.currentExercise;
-    else if (targetId === 'answer') display.innerText = state.currentAnswer;
-    typeset(display);
-    showToast();
     cancelEdit(targetId);
 }

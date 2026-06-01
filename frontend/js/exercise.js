@@ -38,7 +38,6 @@ export async function generateExercise() {
 
         state.currentExercise = exercise;
         display.innerText = exercise;
-        recordAttempt(topic);
         typeset(display);
     } catch (err) {
         display.innerText = 'Error: Could not connect to server.';
@@ -93,13 +92,6 @@ export function resetExerciseUI() {
     if (exerciseArea) exerciseArea.style.display = 'none';
     if (answerArea) answerArea.style.display = 'none';
     if (placeholder) placeholder.style.display = 'block';
-}
-
-function recordAttempt(topic) {
-    state.userStats.total += 1;
-    if (state.userStats.topics[topic] !== undefined) {
-        state.userStats.topics[topic] += 1;
-    }
 }
 
 function mockDelay(value) {
