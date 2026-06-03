@@ -48,8 +48,7 @@ router.post("/log-analytics", async (req, res) => {
 
     await logAnalytics({
       userId,
-      ip: req.ip,
-      userAgent: req.headers['user-agent']
+      ip: req.ip
     });
 
     res.json({ message: "Analytics logged successfully!" });

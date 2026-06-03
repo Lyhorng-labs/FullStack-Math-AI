@@ -60,21 +60,15 @@ async function lookupGeo(ip) {
   }
 }
 
-function detectDevice(userAgent) {
-  return /iPhone|iPad|Android/i.test(userAgent || '') ? 'mobile' : 'desktop';
-}
-
-async function logAnalytics({ userId, ip, userAgent }) {
+async function logAnalytics({ userId, ip }) {
   const { country, region } = await lookupGeo(ip);
-  const deviceType = detectDevice(userAgent);
 
   const { error } = await supabase
     .from('admin_user_analytics')
     .insert({
       user_id: userId,
       country: country || 'Unknown',
-      region: region || 'Unknown',
-      device_type: deviceType
+      region: region || 'Unknown'
     });
 
   if (error) throw error;

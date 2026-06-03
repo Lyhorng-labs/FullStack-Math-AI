@@ -5,7 +5,7 @@ const { getExerciseHistory, getTopicCounts } = require('../controllers/database'
 
 router.post("/generate-exercise", async (req, res) => {
   try {
-    const { userId, topic, difficulty } = req.body;
+    const { userId, topic, difficulty } = req.body; //accept these data from client
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized: You must be logged in to generate exercises." });
     }
@@ -18,7 +18,7 @@ router.post("/generate-exercise", async (req, res) => {
         error: "The AI is taking a short break (Rate Limit): Please try again in 1 minute!"
       });
     }
-    res.status(500).json({ error: "Failed to generate exercise" });
+    res.status(500).json({ error: "Failed to generate exercise" }); // 500 server error
   }
 });
 
