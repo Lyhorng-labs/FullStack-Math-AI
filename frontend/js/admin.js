@@ -1,8 +1,31 @@
-import { API_BASE } from './config.js';
+import { API_BASE, SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { typeset } from './mathjax.js';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const STATS_URL = `${API_BASE}/api/admin/dashboard-stats`;
 const EDITS_URL = `${API_BASE}/api/admin/pending-edits`;
+
+async function authHeaders() {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function redirectToLogin(message) {
+    if (message) alert(message);
+    window.location.href = 'index.html';
+}
+
+async function adminFetch(url, options = {}) {
+    const headers = { ...(options.headers || {}), ...(await authHeaders()) };
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 401 || res.status === 403) {
+        redirectToLogin('Admin access required. Please sign in with the admin account.');
+        throw new Error('Unauthorized');
+    }
+    return res;
+}
 const REGION_PALETTE = ['#2f6bff', '#16a34a', '#f59e0b', '#ef4444', '#8b5cf6', '#0ea5e9', '#ec4899', '#14b8a6'];
 
 const PAGE_META = {
@@ -22,9 +45,17 @@ let currentView = 'overview';
 let allEdits = [];
 let moderationFilter = 'pending';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data?.session) {
+        redirectToLogin('Please sign in as admin first.');
+        return;
+    }
+
     setDateLabel();
     setupNav();
+    setupSignOut();
+    setupAdminCard(data.session.user);
     loadDashboard();
     loadModerationQueue();
     document.getElementById('refreshBtn').addEventListener('click', () => {
@@ -39,6 +70,24 @@ document.addEventListener('DOMContentLoaded', () => {
         renderModerationList();
     });
 });
+
+function setupSignOut() {
+    const btn = document.querySelector('.sign-out');
+    if (!btn) return;
+    btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        await supabase.auth.signOut();
+        window.location.href = 'index.html';
+    });
+}
+
+function setupAdminCard(user) {
+    const email = user?.email || '';
+    const emailEl = document.querySelector('.admin-email');
+    const avatarEl = document.querySelector('.admin-card .avatar');
+    if (emailEl && email) emailEl.textContent = email;
+    if (avatarEl && email) avatarEl.textContent = email.slice(0, 2).toUpperCase();
+}
 
 function setupNav() {
     document.querySelectorAll('.nav-item').forEach(item => {
@@ -74,7 +123,7 @@ function setDateLabel() {
 
 async function loadDashboard() {
     try {
-        const res = await fetch(STATS_URL);
+        const res = await adminFetch(STATS_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         dashboardData = await res.json();
         allStudents = buildStudentRows(dashboardData);
@@ -506,7 +555,7 @@ function escapeHtml(str) {
 /* ============ Moderation ============ */
 async function loadModerationQueue() {
     try {
-        const res = await fetch(EDITS_URL);
+        const res = await adminFetch(EDITS_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         allEdits = json.edits || [];
@@ -589,7 +638,7 @@ async function handleModerationAction(e) {
     card.querySelectorAll('.edit-btn').forEach(b => b.disabled = true);
 
     try {
-        const res = await fetch(`${EDITS_URL}/${id}`, {
+        const res = await adminFetch(`${EDITS_URL}/${id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ status })

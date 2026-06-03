@@ -154,9 +154,21 @@ async function handleLogin(e){
     const res= await supabase.auth.signInWithPassword({
         email: emailInput.value.trim(),
         password: password
-    }); 
+    });
     if (res.error){
         return showError(els.loginError, res.error.message);
+    }
+    const token = res.data?.session?.access_token;
+    if (token) {
+        try {
+            const check = await fetch(`${API_BASE}/api/admin/check`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (check.ok) {
+                window.location.href = 'admin.html';
+                return;
+            }
+        } catch (_) { /* ignore, fall through to user flow */ }
     }
     closeAuth();
     showToast(` Welcome back !`);

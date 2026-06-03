@@ -8,6 +8,21 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+async function requireAdmin(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return res.status(401).json({ error: 'Missing auth token' });
+
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data?.user) return res.status(401).json({ error: 'Invalid session' });
+
+  if (data.user.email !== process.env.ADMIN_EMAIL) {
+    return res.status(403).json({ error: 'Not an admin' });
+  }
+  req.adminUser = data.user;
+  next();
+}
+
 router.post("/submit-edit", async (req, res) => {
   try {
     const { userId, contentType, originalText, proposedText } = req.body;
@@ -44,7 +59,11 @@ router.post("/log-analytics", async (req, res) => {
   }
 });
 
-router.get('/dashboard-stats', async (req, res)=>{
+router.get('/check', requireAdmin, (req, res) => {
+  res.json({ ok: true });
+});
+
+router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
   try{
     //fetch total students 
     const { count: studentCount, error: countError } = await supabaseAdmin
@@ -94,7 +113,7 @@ router.get('/dashboard-stats', async (req, res)=>{
   }
 });
 
-router.get('/pending-edits', async (req, res) => {
+router.get('/pending-edits', requireAdmin, async (req, res) => {
   try {
     const { data: edits, error: editsError } = await supabaseAdmin
       .from('pending_edits')
@@ -122,7 +141,7 @@ router.get('/pending-edits', async (req, res) => {
   }
 });
 
-router.patch('/pending-edits/:id', async (req, res) => {
+router.patch('/pending-edits/:id', requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
