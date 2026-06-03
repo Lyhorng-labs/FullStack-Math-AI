@@ -44,14 +44,37 @@ async function getExerciseHistory(userId) {
   return data || [];
 }
 
-async function logAnalytics({ userId, country, region, deviceType }) {
+async function lookupGeo(ip) {
+  // ipapi.co won't resolve loopback addresses, so skip the call on localhost.
+  const isLocal = !ip || ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.');
+  if (isLocal) return { country: null, region: null };
+
+  try {
+    const res = await fetch(`https://ipapi.co/${ip}/json/`);
+    if (!res.ok) return { country: null, region: null };
+    const geo = await res.json();
+    return { country: geo.country_code || null, region: geo.region || null };
+  } catch (err) {
+    console.warn("Geo lookup failed, continuing without it:", err.message);
+    return { country: null, region: null };
+  }
+}
+
+function detectDevice(userAgent) {
+  return /iPhone|iPad|Android/i.test(userAgent || '') ? 'mobile' : 'desktop';
+}
+
+async function logAnalytics({ userId, ip, userAgent }) {
+  const { country, region } = await lookupGeo(ip);
+  const deviceType = detectDevice(userAgent);
+
   const { error } = await supabase
     .from('admin_user_analytics')
     .insert({
       user_id: userId,
       country: country || 'Unknown',
       region: region || 'Unknown',
-      device_type: deviceType || 'desktop'
+      device_type: deviceType
     });
 
   if (error) throw error;

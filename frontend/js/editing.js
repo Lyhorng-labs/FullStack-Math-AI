@@ -6,20 +6,18 @@ import { API_BASE } from './config.js'
 
 export function enableEdit(targetId) {
     const display = document.getElementById(targetId);
-    const toolbar = display.nextElementSibling;
+    const toolbar = display.parentElement.querySelector('.edit-toolbar');
 
     display.contentEditable = 'true';
     display.classList.add('editing-active');
     display.focus();
 
-    if (toolbar && toolbar.classList.contains('edit-toolbar')) {
-        toolbar.style.display = 'flex';
-    }
+    if (toolbar) toolbar.style.display = 'flex';
 }
 
 export function cancelEdit(targetId) {
     const display = document.getElementById(targetId);
-    const toolbar = display.nextElementSibling;
+    const toolbar = display.parentElement.querySelector('.edit-toolbar');
 
     display.contentEditable = 'false';
     display.classList.remove('editing-active');

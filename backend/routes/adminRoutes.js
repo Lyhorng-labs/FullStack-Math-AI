@@ -26,12 +26,16 @@ router.post("/submit-edit", async (req, res) => {
 
 router.post("/log-analytics", async (req, res) => {
   try {
-    const { userId, country, region, deviceType } = req.body;
+    const { userId } = req.body;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized: Missing user ID." });
     }
 
-    await logAnalytics({ userId, country, region, deviceType });
+    await logAnalytics({
+      userId,
+      ip: req.ip,
+      userAgent: req.headers['user-agent']
+    });
 
     res.json({ message: "Analytics logged successfully!" });
   } catch (error) {

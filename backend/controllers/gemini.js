@@ -50,7 +50,7 @@ async function generateExercise(userId, topic, difficulty){
 
         IF the Topic is Limit, then generate 5 different questions. 
         IF the Topic is Integrals, then generate 5 different questions. 
-        IF the Topic is Differentials, then generate 5 different questions. 
+        IF the Topic is Differential_Equations, then YOU should generate either first or second-order AS STANDARD BACII.
         Else if the Topic is Curve, the exercise should be in exponential or polynormial or Logarithm or Natural Log in one of this form: Polynormial or Fraction
         CONTENT RULES:
         - Write only in Khmer. Do not use English except for math notation.

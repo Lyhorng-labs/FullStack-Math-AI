@@ -45,6 +45,9 @@ export function initAuth(){
     els.signupForm.addEventListener('submit', handleSignup);
     els.logoutBtn?.addEventListener('click', handleLogout);
 
+    document.getElementById('google-login-btn')?.addEventListener('click', handleGoogleAuth);
+    document.getElementById('google-signup-btn')?.addEventListener('click', handleGoogleAuth);
+
     async function checkCurrentSession(){
         const {data, error}= await supabase.auth.getSession();
         if (error) console.error("Error loading session", error.message);
@@ -192,6 +195,14 @@ function clearErrors() {
 }
 
 
+async function handleGoogleAuth(){
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `http://localhost:5500/frontend/index.html` }
+    });
+    if (error) showToast(`Google sign-in failed: ${error.message}`);
+}
+
 async function handleLogout(){
     const {error} = await supabase.auth.signOut();
     if (error){
@@ -204,32 +215,15 @@ async function handleLogout(){
 
 async function trackUserSession() {
     try {
-       
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
-        const userId = session.user.id;
-
-        const ipResponse = await fetch('https://ipapi.co/json/');
-        const ipData = await ipResponse.json();
-
-        const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
-        const deviceType = isMobile ? 'mobile' : 'desktop';
-
-        await fetch(`${API_BASE}/log-analytics`, {
+        await fetch(`${API_BASE}/api/admin/log-analytics`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                userId: userId,
-                country: ipData.country_code, 
-                region: ipData.region,        
-                deviceType: deviceType
-            })
+            body: JSON.stringify({ userId: session.user.id })
         });
-
-        console.log("✅ User analytics logged securely.");
-
     } catch (error) {
-        console.warn("Analytics blocked or failed. Ignoring.", error.message);
+        console.warn("Analytics request failed. Ignoring.", error.message);
     }
 }
