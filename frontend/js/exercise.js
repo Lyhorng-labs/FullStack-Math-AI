@@ -27,6 +27,8 @@ export async function generateExercise() {
     answerArea.style.display = 'none';
     display.innerText = '';
     document.getElementById('answer').innerText = '';
+    const graphEl = document.getElementById('answerGraph');
+    if (graphEl) graphEl.innerHTML = '';
 
     const topic = document.getElementById('topic').value;
     const difficulty = document.getElementById('difficulty').value;
@@ -67,8 +69,25 @@ export async function generateAnswer() {
             : (await fetchAnswer(state.currentExercise)).answer;
 
         state.currentAnswer = answer;
-        display.innerText = answer;
+
+        const graphEl = document.getElementById('answerGraph');
+        if (graphEl) graphEl.innerHTML = '';
+
+        const match = answer.match(/```graph\s*([\s\S]+?)```/);
+        let textPart = answer;
+        let spec = null;
+        if (match) {
+            try {
+                spec = JSON.parse(match[1].trim());
+                textPart = answer.replace(match[0], '').trim();
+            } catch (e) {
+                console.warn('Bad graph JSON from Gemini:', e);
+            }
+        }
+
+        display.innerText = textPart;
         typeset(display);
+        if (spec && graphEl) renderGraph(spec, graphEl);
     } catch (err) {
         display.innerText = 'Error: Could not generate answer.';
         console.error(err);
@@ -89,6 +108,8 @@ export function resetExerciseUI() {
 
     if (display) display.innerText = '';
     if (answer) answer.innerText = '';
+    const graphEl = document.getElementById('answerGraph');
+    if (graphEl) graphEl.innerHTML = '';
     if (exerciseArea) exerciseArea.style.display = 'none';
     if (answerArea) answerArea.style.display = 'none';
     if (placeholder) placeholder.style.display = 'block';
@@ -96,4 +117,50 @@ export function resetExerciseUI() {
 
 function mockDelay(value) {
     return new Promise((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS));
+}
+
+function renderGraph(spec, target) {
+    if (typeof functionPlot === 'undefined') {
+        console.warn('function-plot library not loaded');
+        return;
+    }
+    target.innerHTML = '';
+    const payload = spec.data || spec;
+    const { functions = [], points = [], settings = {} } = payload;
+
+    const normalize = (expr) => String(expr)
+        .replace(/\bln\s*\(/g, 'log(')
+        .replace(/\*\*/g, '^');
+
+    const data = functions.map(f => {
+        const fn = normalize(f.expression);
+        const entry = { fn, graphType: 'polyline', nSamples: 500 };
+        if (f.color) entry.color = f.color;
+        if (f.style === 'dashed') entry.attr = { 'stroke-dasharray': '6,4' };
+        return entry;
+    });
+
+    if (Array.isArray(points) && points.length) {
+        data.push({
+            points: points.map(p => [Number(p.x), Number(p.y)]),
+            fnType: 'points',
+            graphType: 'scatter',
+            color: 'black'
+        });
+    }
+
+    try {
+        functionPlot({
+            target,
+            width: 520,
+            height: 360,
+            grid: settings.grid !== false,
+            xAxis: { domain: settings.x_range || [-5, 5] },
+            yAxis: { domain: settings.y_range || [-5, 5] },
+            data
+        });
+    } catch (e) {
+        console.error('Graph render failed:', e, 'spec:', spec, 'data:', data);
+        target.innerHTML = `<p style="color:#a00;">Could not render graph: ${e.message}</p>`;
+    }
 }

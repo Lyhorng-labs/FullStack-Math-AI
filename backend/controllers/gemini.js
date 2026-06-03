@@ -39,7 +39,8 @@ async function generateExercise(userId, topic, difficulty){
     const prompt=`
         You are a top professional Grade 12 mathematics teacher in Cambodia.
 
-        Generate ONE mathematics exercise in Khmer.
+        Generate ONE mathematics exercise in Khmer to prepare for upcoming BACII National Examination.
+        YOU CAN USE THE PAST YEARS EXERCISE (1995-NOW).
 
         Topic: ${topic}
         Difficulty: ${difficulty}
@@ -87,7 +88,7 @@ async function explainSelection(selection, context, history) {
         : '';
 
     const prompt = `
-        ou are a Grade 12 mathematics teacher in Cambodia.
+        You are a Grade 12 mathematics teacher in Cambodia.
 
     The student is studying the exercise/answer below:
     ---
@@ -108,12 +109,18 @@ async function explainSelection(selection, context, history) {
     _ If it is a solution step, explain why
     _ If it is a Khmer word, explain its meaning in the mathematical context
 
+    CONTENT RULES:
+        - Write only in Khmer. Do not use English except for math notation.
+        - Generate ONLY the question. Do NOT include the solution or the final answer.
+        - Use clean, proper Khmer education writing.
+
     FORMAT RULES (very important):
-    - All math formulas must be wrapped only in \( ... \) or \[ ... \].
-    - Do NOT use $...$.
-    - Use \text{...} only when placing Khmer words INSIDE a math formula. Never use \text{} outside math.
-    - Khmer punctuation such as "។", "៖", "៚" must be written as plain text. Never put them inside \text{} or \( ... \).
-    - Do NOT use Markdown (**, ##, bullets).
+        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
+        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
+        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
+        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
+        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
+        - Output plain Khmer prose with math inserted using \\( ... \\) only.
 
     Now answer directly:
     `;
@@ -132,6 +139,25 @@ async function generateAnswer(exercise){
         Exercise:
         ${exercise}
 
+        NOTE:
+        ANSWER LINE BY LINE FOR READABILITY,  DON'T JUST ANSWER IN ONE PARAGRAPH.
+
+        GRAPH RULE:
+        IF the exercise asks to draw/sketch a curve, append a fenced JSON block at the VERY END of your answer, in this exact format (no extra text inside the fence, only valid JSON):
+        \`\`\`graph
+        {
+          "type": "graph",
+          "data": {
+            "functions": [
+              { "expression": "<expression in x using ^ for power, exp(x), ln(x), sin(x), etc.>", "color": "blue", "label": "f(x) = ..." }
+            ],
+            "points": [ { "x": 0, "y": 0, "label": "(0,0)" } ],
+            "settings": { "x_range": [-5, 5], "y_range": [-5, 5], "grid": true, "vertical_asymptotes": [] }
+          }
+        }
+        \`\`\`
+        Use "style": "dashed" inside a function entry for asymptote lines like y = 1.
+        Do NOT describe the picture in Khmer prose — only the JSON block represents the graph.
         CONTENT RULES:
         - Write only in Khmer. Do not use English except for math notation.
         - Show a clear step-by-step solution and explain why each step works.

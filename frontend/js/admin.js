@@ -1,4 +1,5 @@
 import { API_BASE } from './config.js';
+import { typeset } from './mathjax.js';
 
 const STATS_URL = `${API_BASE}/api/admin/dashboard-stats`;
 const EDITS_URL = `${API_BASE}/api/admin/pending-edits`;
@@ -575,6 +576,8 @@ function renderModerationList() {
     list.querySelectorAll('.edit-btn').forEach(btn => {
         btn.addEventListener('click', handleModerationAction);
     });
+
+    typeset(list);
 }
 
 async function handleModerationAction(e) {
