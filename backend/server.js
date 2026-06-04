@@ -1,5 +1,6 @@
 require("dotenv").config();
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 
 const aiRoutes = require('./routes/aiRoutes');
@@ -12,6 +13,15 @@ app.set('trust proxy', true); // so req.ip tell express to reads the real client
 app.use(cors());
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
+const aiRateLimit= rateLimit({
+  wondowMs: 15 * 60 * 1000,
+  max: 20,
+  message: {
+    error: "You are generating exercises too quickly. Please take a break and try again"
+  },
+  standardHeader: true,
+  legacyHeader: false,
+});
 app.use("/api/ai", aiRoutes);
 app.use("/api/admin", adminRoutes);
 

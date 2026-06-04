@@ -198,7 +198,7 @@ const COUNTRY_COORDS = {
     FR: { lat: 46.2276, lng: 2.2137,   name: 'France' },
     DE: { lat: 51.1657, lng: 10.4515,  name: 'Germany' }
 };
-
+//World Map
 function renderWorldMap(activity) {
     const el = document.getElementById('worldMap');
     if (!el || typeof L === 'undefined') return;
