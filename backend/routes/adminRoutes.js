@@ -64,11 +64,6 @@ router.get('/check', requireAdmin, (req, res) => {
 
 router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
   try{
-    //fetch total students 
-    const { count: studentCount, error: countError } = await supabaseAdmin
-      .from('profiles')
-      .select('*', { count: 'exact', head:true});
-    
     //Fetch topic perfomance
     const { data: topicData, error: topicError } = await supabaseAdmin
       .from('exercise_history')
@@ -82,13 +77,13 @@ router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
     //fetch daily activity + regions (single source)
     const { data: activityData, error: activityError }= await supabaseAdmin
       .from('admin_user_analytics')
-      .select('user_id, session_start, device_type, region, country');
+      .select('user_id, session_start, region, country');
 
     //fetch auth users (email + banned flag) for the student table
     const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
 
-    if (countError || topicError || studentError || activityError || usersError) {
-      console.error("Supabase Error:", { countError, topicError, studentError, activityError, usersError });
+    if (topicError || studentError || activityError || usersError) {
+      console.error("Supabase Error:", { topicError, studentError, activityError, usersError });
       return res.status(500).json({ error: "Failed to fetch database records" });
     }
 
@@ -100,7 +95,7 @@ router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
     }));
 
     res.status(200).json({
-      totalStudents: studentCount,
+      totalStudents: users.length,
       rawTopics: topicData,
       studentStats: studentData,
       rawActivity: activityData,
@@ -117,7 +112,6 @@ router.get('/pending-edits', requireAdmin, async (req, res) => {
     const { data: edits, error: editsError } = await supabaseAdmin
       .from('pending_edits')
       .select('*')
-      .eq('status', 'pending')
       .order('submitted_at', { ascending: false });
 
     if (editsError) {

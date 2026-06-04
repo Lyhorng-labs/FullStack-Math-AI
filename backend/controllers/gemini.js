@@ -40,7 +40,7 @@ async function generateExercise(userId, topic, difficulty){
         You are a top professional Grade 12 mathematics teacher in Cambodia.
 
         Generate ONE mathematics exercise in Khmer to prepare for upcoming BACII National Examination.
-        YOU CAN USE THE PAST YEARS EXERCISE (1995-NOW).
+        YOU CAN USE THE PAST YEARS EXERCISE (1995-NOW) or GENERATE THE NEW ONE THAT NEVER EXIST BEFORE ESPECIALLY FOR HARD.
 
         Topic: ${topic}
         Difficulty: ${difficulty}
@@ -113,6 +113,7 @@ async function explainSelection(selection, context, history) {
         - Write only in Khmer. Do not use English except for math notation.
         - Generate ONLY the question. Do NOT include the solution or the final answer.
         - Use clean, proper Khmer education writing.
+        - Don't anwer any questions that is not related to exercise
 
     FORMAT RULES (very important):
         - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
@@ -170,6 +171,22 @@ async function generateAnswer(exercise){
         - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
         - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
         - Output plain Khmer prose with math inserted using \\( ... \\) only.
+        CRITICAL MATH FORMATTING RULE FOR VARIATION TABLES (តារាងអថេរភាព):
+        You MUST NEVER use markdown tables or plain text with "|" characters. 
+        You MUST use the LaTeX \\begin{array} environment with alternating columns for values and signs.
+        For asymptotes, use "||" directly inside the cell.
+        Use this EXACT template structure:
+        $$
+        \\begin{array}{|c|ccccccccc|}
+        \\hline
+        x & -\\infty & & 1 & & 2 & & 3 & & +\\infty \\\\
+        \\hline
+        f'(x) & & + & 0 & - & || & - & 0 & + & \\\\
+        \\hline
+        f(x) & -\\infty & \\nearrow & 1 & \\searrow & -\\infty \\, || \\, +\\infty & \\searrow & 5 & \\nearrow & +\\infty \\\\
+        \\hline
+        \\end{array}
+        $$
     `;
     const result=await model.generateContent(prompt);
     const response=await result.response;

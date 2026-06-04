@@ -56,17 +56,19 @@ export function initAuth(){
         updateAuthUI(currentSession !== null);
 
         if (currentSession) {
+            if (await redirectIfAdmin(currentSession.access_token)) return;
             trackUserSession();
         }
     }
     checkCurrentSession();
 
-    supabase.auth.onAuthStateChange((event, session) => {
+    supabase.auth.onAuthStateChange(async (event, session) => {
         currentSession = session || null;
         updateAuthUI(currentSession !== null);
         loadDashboard();
 
         if (currentSession && event === 'SIGNED_IN') {
+            if (await redirectIfAdmin(currentSession.access_token)) return;
             trackUserSession();
         }
     });
@@ -158,20 +160,23 @@ async function handleLogin(e){
     if (res.error){
         return showError(els.loginError, res.error.message);
     }
-    const token = res.data?.session?.access_token;
-    if (token) {
-        try {
-            const check = await fetch(`${API_BASE}/api/admin/check`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (check.ok) {
-                window.location.href = 'admin.html';
-                return;
-            }
-        } catch (_) { /* ignore, fall through to user flow */ }
-    }
+    if (await redirectIfAdmin(res.data?.session?.access_token)) return;
     closeAuth();
     showToast(` Welcome back !`);
+}
+
+async function redirectIfAdmin(token) {
+    if (!token) return false;
+    try {
+        const check = await fetch(`${API_BASE}/api/admin/check`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (check.ok) {
+            window.location.href = 'admin.html';
+            return true;
+        }
+    } catch (_) { /* network error — fall through to user flow */ }
+    return false;
 }
 
 function validateEmail(input){

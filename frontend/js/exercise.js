@@ -33,6 +33,13 @@ export async function generateExercise() {
     const topic = document.getElementById('topic').value;
     const difficulty = document.getElementById('difficulty').value;
 
+    if (!topic || !difficulty){
+        showToast('Please select a topic and difficulty');
+        loader.style.display='none';
+        placeholder.style.display='block';
+        exerciseArea.style.display='none';
+        return;
+    }
     try {
         const exercise = IS_TESTING
             ? await mockDelay(MOCK_EXERCISE)

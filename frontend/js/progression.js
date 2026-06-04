@@ -73,7 +73,7 @@ export async function loadDashboard(){
 
     const {data: stats, error} = await supabase
         .from('Student_progression')
-        .select('total_attempts, day_streak')
+        .select('total_attempts, day_streak, last_active_date')
         .eq('user_id', session.user.id)
         .maybeSingle();
     if (mySeq !== loadSeq) return;
@@ -81,8 +81,18 @@ export async function loadDashboard(){
         console.error("Failed to load progression:", error.message);
     }
     if (stats){
-        updateDashboardUI(stats.total_attempts, stats.day_streak);
+        const streak = isStreakAlive(stats.last_active_date) ? stats.day_streak : 0;
+        updateDashboardUI(stats.total_attempts, streak);
     } else {
         updateDashboardUI(0, 0);
     }
+}
+
+function isStreakAlive(lastActiveDate) {
+    if (!lastActiveDate) return false;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const diffDays = Math.round(
+        (new Date(todayStr) - new Date(lastActiveDate)) / (1000 * 60 * 60 * 24)
+    );
+    return diffDays <= 1;
 }
