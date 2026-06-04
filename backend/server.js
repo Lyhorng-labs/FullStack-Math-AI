@@ -22,7 +22,7 @@ const aiRateLimit= rateLimit({
   standardHeader: true,
   legacyHeader: false,
 });
-app.use("/api/ai", aiRoutes);
+app.use("/api/ai", aiRateLimit, aiRoutes);
 app.use("/api/admin", adminRoutes);
 
 app.listen(PORT, () => {
