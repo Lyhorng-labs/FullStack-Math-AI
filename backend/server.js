@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
 const aiRateLimit= rateLimit({
-  wondowMs: 15 * 60 * 1000,
+  windowMs: 15 * 60 * 1000,
   max: 20,
   message: {
     error: "You are generating exercises too quickly. Please take a break and try again"
