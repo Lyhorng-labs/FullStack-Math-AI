@@ -72,6 +72,17 @@ export function initAuth(){
             trackUserSession();
         }
     });
+
+    // Update "last seen" every 5 minutes while the user is logged in
+    setInterval(updateLastSeen, 300000);
+}
+
+async function updateLastSeen() {
+    if (!currentSession) return;
+    await supabase
+        .from('profiles')
+        .update({ last_active: new Date().toISOString() })
+        .eq('id', currentSession.user.id);
 }
 
 function updateAuthUI(loggedIn){

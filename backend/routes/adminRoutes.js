@@ -82,16 +82,24 @@ router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
     //fetch auth users (email + banned flag) for the student table
     const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
 
-    if (topicError || studentError || activityError || usersError) {
-      console.error("Supabase Error:", { topicError, studentError, activityError, usersError });
+    //fetch last_seen heartbeat for online/offline status
+    const { data: profilesData, error: profilesError } = await supabaseAdmin
+      .from('profiles')
+      .select('id, last_active');
+
+    if (topicError || studentError || activityError || usersError || profilesError) {
+      console.error("Supabase Error:", { topicError, studentError, activityError, usersError, profilesError });
       return res.status(500).json({ error: "Failed to fetch database records" });
     }
+
+    const lastSeenById = new Map((profilesData || []).map(p => [p.id, p.last_active]));
 
     const users = (usersData?.users || []).map(u => ({
       id: u.id,
       email: u.email,
       created_at: u.created_at,
-      banned: !!u.banned_until
+      banned: !!u.banned_until,
+      last_seen: lastSeenById.get(u.id) || null
     }));
 
     res.status(200).json({

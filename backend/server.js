@@ -19,8 +19,8 @@ const aiRateLimit= rateLimit({
   message: {
     error: "You are generating exercises too quickly. Please take a break and try again"
   },
-  standardHeader: true,
-  legacyHeader: false,
+  standardHeaders: true,
+  legacyHeaders: false,
 });
 app.use("/api/ai", aiRateLimit, aiRoutes);
 app.use("/api/admin", adminRoutes);

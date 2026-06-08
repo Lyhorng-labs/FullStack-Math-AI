@@ -474,16 +474,23 @@ function buildStudentRows(data) {
             regionById.set(a.user_id, a);
         }
     });
-
+    const now = new Date();
     return stats
         .map(s => {
             const u = userById.get(s.user_id) || {};
+            let isOnline = false;
+            if(u.last_seen){
+                const lastSeenDate = new Date(u.last_seen);
+                const differenceInMinutes = (now - lastSeenDate) / (1000 * 60);
+                isOnline = differenceInMinutes <= 5;
+            }
             return {
                 email: u.email || '—',
                 region: regionById.get(s.user_id)?.region || 'Unknown',
                 attempts: Number(s.total_attempts) || 0,
                 streak: Number(s.day_streak) || 0,
-                banned: !!u.banned
+                banned: !!u.banned,
+                isOnline: isOnline
             };
         })
         .sort((a, b) => b.attempts - a.attempts);
@@ -506,6 +513,14 @@ function renderStudents(rows) {
 
     body.innerHTML = rows.map(r => {
         const initials = r.email.slice(0, 2).toUpperCase();
+        let statusBadge="";
+        if (r.banned) {
+            statusBadge = `<span class="status-badge suspended" style="background-color: #fee2e2; color: #ef4444;">Suspended</span>`;
+        } else if (r.isOnline) {
+            statusBadge = `<span class="status-badge active" style="background-color: #dcfce7; color: #22c55e;">Online</span>`;
+        } else {
+            statusBadge = `<span class="status-badge inactive" style="background-color: #f1f5f9; color: #64748b;">Offline</span>`;
+        }
         return `
             <tr>
                 <td>
@@ -517,7 +532,7 @@ function renderStudents(rows) {
                 <td>${escapeHtml(r.region)}</td>
                 <td class="attempts">${r.attempts.toLocaleString()}</td>
                 <td class="streak">${r.streak}d</td>
-                <td><span class="status-badge ${r.banned ? 'suspended' : ''}">${r.banned ? 'Suspended' : 'Active'}</span></td>
+                <td>${statusBadge}</td>
             </tr>`;
     }).join('');
 }
