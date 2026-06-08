@@ -1,15 +1,35 @@
 const express = require('express');
 const router = express.Router();
+const { createClient } = require('@supabase/supabase-js');
 const { generateExercise, generateAnswer, explainSelection } = require('../controllers/gemini');
 const { getExerciseHistory, getTopicCounts } = require('../controllers/database');
 
+// The "bouncer": verify the user's real Supabase login token before any AI route runs.
+const supabaseAdmin = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+async function requireUser(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return res.status(401).json({ error: "You must be logged in." });
+
+  // Scan the card against Supabase — a faked token won't pass this.
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data?.user) {
+    return res.status(401).json({ error: "Your session is invalid or expired. Please log in again." });
+  }
+  req.user = data.user; // the REAL verified user — trust this, not req.body.userId
+  next();
+}
+
+router.use(requireUser); // every /api/ai route below now requires a valid login
+
 router.post("/generate-exercise", async (req, res) => {
   try {
-    const { userId, topic, difficulty } = req.body; //accept these data from client
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized: You must be logged in to generate exercises." });
-    }
-    const exercise = await generateExercise(userId, topic, difficulty);
+    const { topic, difficulty } = req.body; //accept these data from client
+    const exercise = await generateExercise(req.user.id, topic, difficulty);
     res.json({ exercise });
   } catch (error) {
     console.log(error);
@@ -59,11 +79,7 @@ router.post("/explain", async (req, res) => {
 
 router.post("/history", async (req, res) => {
   try {
-    const { userId } = req.body;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized: You must be logged in." });
-    }
-    const items = await getExerciseHistory(userId);
+    const items = await getExerciseHistory(req.user.id);
     res.json({ items });
   } catch (error) {
     console.log(error);
@@ -73,11 +89,7 @@ router.post("/history", async (req, res) => {
 
 router.post("/topic-counts", async (req, res) => {
   try {
-    const { userId } = req.body;
-    if (!userId) {
-      return res.status(401).json({ error: "Unauthorized: You must be logged in." });
-    }
-    const counts = await getTopicCounts(userId);
+    const counts = await getTopicCounts(req.user.id);
     res.json({ counts });
   } catch (error) {
     console.log(error);

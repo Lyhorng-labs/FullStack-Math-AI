@@ -8,6 +8,12 @@ const TOPIC_LABELS = {
     Limit: 'លីមីត',
     Integrals: 'អាំងតេក្រាល',
     Differentials: 'សមីការឌីផេរ៉ងស្យែល',
+    Parabola:'ប៉ារ៉ាបូល',
+    Ellipse:'អេលីប',
+    Hyperbola:'អ៊ីពែបូល',
+    Probability:'ប្រូបាប',
+    Vector: 'វ៉ិចទ័រ'
+
 };
 
 export function hasChart() {
@@ -50,8 +56,11 @@ async function fetchTopicCounts() {
     try {
         const res = await fetch(`${API_BASE}/api/ai/topic-counts`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: session.user.id }),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({}),
         });
         const payload = await res.json();
         if (!res.ok) throw new Error(payload.error || 'Bad response');

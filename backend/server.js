@@ -9,7 +9,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const PORT = process.env.PORT;
 
 const app = express(); 
-app.set('trust proxy', true); // so req.ip tell express to reads the real client IP behind a proxy
+app.set('trust proxy', 1); // trust ONE proxy (e.g. Render's load balancer) so req.ip is the real client IP
 app.use(cors());
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 

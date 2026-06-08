@@ -23,8 +23,11 @@ export async function loadHistory() {
     try {
         const res = await fetch(`${API_BASE}/api/ai/history`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId: session.user.id }),
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({}),
         });
         const payload = await res.json();
         if (mySeq !== loadSeq) return;

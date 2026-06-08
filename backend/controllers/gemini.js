@@ -25,7 +25,7 @@ async function generateExercise(userId, topic, difficulty){
         .eq('user_id', userId)
         .eq('topic', topic)
         .order('generated_at', { ascending: false})
-        .limit(5);
+        .limit(6);
 
     if (fetchError){
         console.error("Failed to fetch exercise history: ", fetchError);
@@ -144,7 +144,7 @@ async function generateAnswer(exercise){
         ANSWER LINE BY LINE FOR READABILITY,  DON'T JUST ANSWER IN ONE PARAGRAPH.
 
         GRAPH RULE:
-        IF the exercise asks to draw/sketch a curve, append a fenced JSON block at the VERY END of your answer, in this exact format (no extra text inside the fence, only valid JSON):
+        IF the exercise asks to draw/sketch a curve,or Barabola, or Ellipse, or Hyperbola, append a fenced JSON block at the VERY END of your answer, in this exact format (no extra text inside the fence, only valid JSON):
         \`\`\`graph
         {
           "type": "graph",
