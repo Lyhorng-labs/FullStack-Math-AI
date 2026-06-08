@@ -40,6 +40,10 @@ export async function generateExercise() {
         exerciseArea.style.display='none';
         return;
     }
+    // Block spam clicks: disable the button while a request is in flight.
+    const generateBtn = document.querySelector('[data-action="generateExercise"]');
+    if (generateBtn) generateBtn.disabled = true;
+
     try {
         const exercise = IS_TESTING
             ? await mockDelay(MOCK_EXERCISE)
@@ -53,6 +57,7 @@ export async function generateExercise() {
         console.error(err);
     } finally {
         loader.style.display = 'none';
+        if (generateBtn) generateBtn.disabled = false; // re-enable when done
     }
 }
 
