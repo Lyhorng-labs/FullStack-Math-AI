@@ -37,6 +37,8 @@ export function cancelEdit(targetId) {
 export async function submitToAdmin(targetId) {
     const display = document.getElementById(targetId);
     const proposedText= display.textContent.trim();
+    const graphRegex = /```[\s\S]*?graph\s*([\s\S]+?)```/i;
+    proposedText = proposedText.replace(graphRegex, '').trim();
 
     let originalText="";
     let contentType="";
@@ -46,7 +48,8 @@ export async function submitToAdmin(targetId) {
         contentType="math-problem";
     }
     else if (targetId === 'answer'){
-        updateAnswerDisplay(state.currentAnswer);
+        originalText = state.currentAnswer;
+        contentType = "answer";
     }
 
     try {
@@ -68,7 +71,10 @@ export async function submitToAdmin(targetId) {
             })
         });
         if(!res.ok) throw new Error("Server rejected the submission.");
-
+        if (targetId === 'answer'){
+            state.currentAnswer = proposedText;
+            updateAnswerDisplay(proposedText);
+        }
         console.log('Successfully Sent to Admin Queue!');
         showToast("Edit submitted for admin review!");
 
