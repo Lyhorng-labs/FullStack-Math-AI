@@ -5,15 +5,49 @@ const { createClient } = require('@supabase/supabase-js');
 
 const genAI= new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
+// Shared rules sent once via systemInstruction so Gemini's implicit caching
+const SHARED_RULES = `
+CONTENT RULES:
+- Write only in Khmer. Do not use English except for math notation.
+- Use clean, proper Khmer education writing.
+
+FORMAT RULES (very important):
+- Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
+- Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
+- Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
+- Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
+- Do NOT use Markdown: no **, no ##, no bullet points, no lists.
+- Output plain Khmer prose with math inserted using \\( ... \\) only.
+`;
+
 //Choosing the brain
 const model = genAI.getGenerativeModel({
-    model: "gemini-3-flash-preview",
+    model: "gemini-2.5-flash",
+    systemInstruction: SHARED_RULES,
 });
 
 const supabase=createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
 );
+
+// Retry generateContent when Gemini is temporarily overloaded (503) or rate-limited (429)
+async function generateWithRetry(prompt, retries = 3) {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+            return await model.generateContent(prompt);
+        } catch (err) {
+            const status = err?.status;
+            if ((status === 503 || status === 429) && attempt < retries) {
+                const delay = 1000 * attempt; // 1s, 2s, 3s
+                console.warn(`Gemini ${status}, retrying in ${delay}ms (attempt ${attempt}/${retries})`);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                continue;
+            }
+            throw err;
+        }
+    }
+}
 
 async function generateExercise(userId, topic, difficulty){
     
@@ -25,7 +59,7 @@ async function generateExercise(userId, topic, difficulty){
         .eq('user_id', userId)
         .eq('topic', topic)
         .order('generated_at', { ascending: false})
-        .limit(6);
+        .limit(5);
 
     if (fetchError){
         console.error("Failed to fetch exercise history: ", fetchError);
@@ -52,20 +86,10 @@ async function generateExercise(userId, topic, difficulty){
         IF the Topic is Integrals, then generate 5 different questions. 
         IF the Topic is Differential_Equations, then YOU should generate either first or second-order AS STANDARD BACII.
         Else if the Topic is Curve, the exercise should be in exponential or polynormial or Logarithm or Natural Log in one of this form: Polynormial or Fraction
-        CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
-        - Generate ONLY the question. Do NOT include the solution or the final answer.
-        - Use clean, proper Khmer education writing.
 
-        FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
+        Generate ONLY the question. Do NOT include the solution or the final answer.
     `;
-    const result=await model.generateContent(prompt);
+    const result=await generateWithRetry(prompt);
     const response=await result.response;
     const finalExerciseText= response.text();
 
@@ -108,25 +132,12 @@ async function explainSelection(selection, context, history) {
     _ If it is a mathematical symbol, explain its exact meaning
     _ If it is a solution step, explain why
     _ If it is a Khmer word, explain its meaning in the mathematical context
-
-    CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
-        - Generate ONLY the question. Do NOT include the solution or the final answer.
-        - Use clean, proper Khmer education writing.
-        - Don't anwer any questions that is not related to exercise
-
-    FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
+    _ Don't answer any questions that is not related to the exercise
 
     Now answer directly:
     `;
 
-    const result = await model.generateContent(prompt);
+    const result = await generateWithRetry(prompt);
     const response = await result.response;
     return response.text();
 }
@@ -159,18 +170,11 @@ async function generateAnswer(exercise){
         \`\`\`
         Use "style": "dashed" inside a function entry for asymptote lines like y = 1.
         Do NOT describe the picture in Khmer prose — only the JSON block represents the graph.
-        CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
+
+        ANSWER RULES:
         - Show a clear step-by-step solution and explain why each step works.
         - Include the final answer.
 
-        FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
         CRITICAL MATH FORMATTING RULE FOR VARIATION TABLES (តារាងអថេរភាព):
         You MUST NEVER use markdown tables or plain text with "|" characters. 
         You MUST use the LaTeX \\begin{array} environment with alternating columns for values and signs.
@@ -188,7 +192,7 @@ async function generateAnswer(exercise){
         \\end{array}
         $$
     `;
-    const result=await model.generateContent(prompt);
+    const result=await generateWithRetry(prompt);
     const response=await result.response;
     return response.text();
 }

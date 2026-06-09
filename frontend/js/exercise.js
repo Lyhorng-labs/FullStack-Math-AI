@@ -7,6 +7,7 @@ import { showToast } from './toast.js';
 
 const MOCK_EXERCISE = 'តេស្ដសាកល្បង រកដេរីវេរនៃអនុគមន៍​$f(x) = x^3 - 3x + 2$';
 const MOCK_ANSWER = "ចម្លើយ៖ $f'(x) = 3x^2 - 3$";
+const getAnswerBtn = () => document.querySelector('[data-action="generateAnswer"]');
 
 export async function generateExercise() {
     if (!isLoggedIn()) {
@@ -61,7 +62,9 @@ export async function generateExercise() {
     }
 }
 
-export async function generateAnswer() {
+export async function generateAnswer( retryCount=0) {
+    const MAX_RETRIES = 3;
+    let answerBtn= getAnswerBtn();
     if (!state.currentExercise) {
         alert('សូមបង្កើតលំហាត់ជាមុនសិន! (Generate exercise first!)');
         return;
@@ -71,9 +74,13 @@ export async function generateAnswer() {
     const display = document.getElementById('answer');
     const answerArea = document.getElementById('answerArea');
 
-    display.innerText = '';
-    loader.style.display = 'block';
-    answerArea.style.display = 'block';
+   if (retryCount === 0) {
+        display.innerText = '';
+        if (loader) loader.style.display = 'block';
+        if (answerArea) answerArea.style.display = 'block';
+        if (answerBtn) answerBtn.disabled = true;
+    }
+   
 
     try {
         const answer = IS_TESTING
@@ -82,30 +89,55 @@ export async function generateAnswer() {
 
         state.currentAnswer = answer;
 
-        const graphEl = document.getElementById('answerGraph');
-        if (graphEl) graphEl.innerHTML = '';
-
-        const match = answer.match(/```graph\s*([\s\S]+?)```/);
-        let textPart = answer;
-        let spec = null;
-        if (match) {
-            try {
-                spec = JSON.parse(match[1].trim());
-                textPart = answer.replace(match[0], '').trim();
-            } catch (e) {
-                console.warn('Bad graph JSON from Gemini:', e);
-            }
+        const success = updateAnswerDisplay(answer);
+        
+        if (!success) {
+            throw new Error("Graph JSON parsing failed.");
         }
 
-        display.innerText = textPart;
-        typeset(display);
-        if (spec && graphEl) renderGraph(spec, graphEl);
     } catch (err) {
-        display.innerText = 'Error: Could not generate answer.';
-        console.error(err);
-    } finally {
-        loader.style.display = 'none';
+        if (err.message === "Graph JSON parsing failed." && retryCount < MAX_RETRIES) {
+            console.warn(`Retrying... (Attempt ${retryCount + 1})`);
+            return generateAnswer(retryCount + 1);
+        }
+
+        document.getElementById('answer').innerText = 'Error: Could not generate answer.';
+        if (answerBtn) answerBtn.disabled = false;
+    }finally{
+        if (retryCount === 0) {
+            if (loader) loader.style.display = 'none';
+        }
     }
+}
+export function updateAnswerDisplay(rawAnswerText) {
+    const display = document.getElementById('answer');
+    const graphEl = document.getElementById('answerGraph');
+    if (graphEl) graphEl.innerHTML = '';
+
+   const match = rawAnswerText.match(/```graph\s*([\s\S]+?)```/i);
+    
+    let textPart = rawAnswerText;
+    let spec = null;
+    let parseSuccess = true;
+    
+    if (match) {
+         textPart = rawAnswerText.replace(match[0], '').trim();
+        
+        let cleanJson = match[1].replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, ' ').trim();
+        
+        try {
+            spec = JSON.parse(cleanJson);
+        } catch (e) {
+            console.error("Failed to parse graph JSON:", e);
+            parseSuccess = false; 
+        }
+    }
+
+    display.innerText = textPart;
+    typeset(display);
+    if (spec && graphEl) renderGraph(spec, graphEl);
+    
+    return parseSuccess;
 }
 
 export function resetExerciseUI() {
@@ -176,3 +208,4 @@ function renderGraph(spec, target) {
         target.innerHTML = `<p style="color:#a00;">Could not render graph: ${e.message}</p>`;
     }
 }
+

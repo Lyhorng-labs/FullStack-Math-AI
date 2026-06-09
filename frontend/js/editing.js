@@ -2,7 +2,8 @@ import { state } from './state.js';
 import { typeset } from './mathjax.js';
 import { showToast } from './toast.js';
 import { supabase } from './api.js';
-import { API_BASE } from './config.js'
+import { API_BASE } from './config.js';
+import { updateAnswerDisplay } from './exercise.js';
 
 export function enableEdit(targetId) {
     const display = document.getElementById(targetId);
@@ -25,7 +26,11 @@ export function cancelEdit(targetId) {
     if (toolbar) toolbar.style.display = 'none';
 
     if (targetId === 'exercise') display.innerText = state.currentExercise;
-    else if (targetId === 'answer') display.innerText = state.currentAnswer;
+    else if (targetId === 'answer'){
+    display.innerText = state.currentAnswer;
+    }else if (targetId === 'answer') {
+        updateAnswerDisplay(state.currentAnswer);
+    }
     typeset(display);
 }
 
@@ -41,8 +46,7 @@ export async function submitToAdmin(targetId) {
         contentType="math-problem";
     }
     else if (targetId === 'answer'){
-        originalText=state.currentAnswer;
-        contentType='Khmer_translation';
+        updateAnswerDisplay(state.currentAnswer);
     }
 
     try {
