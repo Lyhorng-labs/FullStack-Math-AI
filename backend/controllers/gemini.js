@@ -5,9 +5,23 @@ const { createClient } = require('@supabase/supabase-js');
 
 const genAI= new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
+const SHARED_RULES =`
+    CONTENT RULES:
+    - Write only in Khmer. Do not use English except for math notation.
+    - Generate ONLY the question. Do NOT include the solution or the final answer.
+    - Use clean, proper Khmer education writing.
+    FORMAT RULES (very important):
+    - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
+    - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
+    - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
+    - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
+    - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
+     - Output plain Khmer prose with math inserted using \\( ... \\) only.
+`;
 //Choosing the brain
 const model = genAI.getGenerativeModel({
     model: "gemini-3-flash-preview",
+    systemInstruction: SHARED_RULES,
 });
 
 const supabase=createClient(
@@ -52,18 +66,7 @@ async function generateExercise(userId, topic, difficulty){
         IF the Topic is Integrals, then generate 5 different questions. 
         IF the Topic is Differential_Equations, then YOU should generate either first or second-order AS STANDARD BACII.
         Else if the Topic is Curve, the exercise should be in exponential or polynormial or Logarithm or Natural Log in one of this form: Polynormial or Fraction
-        CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
-        - Generate ONLY the question. Do NOT include the solution or the final answer.
-        - Use clean, proper Khmer education writing.
-
-        FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
+        
     `;
     const result=await model.generateContent(prompt);
     const response=await result.response;
@@ -109,20 +112,6 @@ async function explainSelection(selection, context, history) {
     _ If it is a solution step, explain why
     _ If it is a Khmer word, explain its meaning in the mathematical context
 
-    CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
-        - Generate ONLY the question. Do NOT include the solution or the final answer.
-        - Use clean, proper Khmer education writing.
-        - Don't anwer any questions that is not related to exercise
-
-    FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
-
     Now answer directly:
     `;
 
@@ -159,18 +148,7 @@ async function generateAnswer(exercise){
         \`\`\`
         Use "style": "dashed" inside a function entry for asymptote lines like y = 1.
         Do NOT describe the picture in Khmer prose — only the JSON block represents the graph.
-        CONTENT RULES:
-        - Write only in Khmer. Do not use English except for math notation.
-        - Show a clear step-by-step solution and explain why each step works.
-        - Include the final answer.
 
-        FORMAT RULES (very important):
-        - Wrap ALL math expressions in \\( ... \\) for inline math or \\[ ... \\] for display math.
-        - Do NOT use single dollar signs like $...$. Only use \\( ... \\) or \\[ ... \\].
-        - Use \\text{...} ONLY when inserting Khmer words INSIDE a math expression. Never use \\text{} outside math.
-        - Khmer punctuation such as "។", "៖", "៚" must be plain Khmer text. Never wrap them in \\text{} and never put them inside \\( ... \\).
-        - Do NOT use Markdown: no **, no ##, no bullet points, no lists.
-        - Output plain Khmer prose with math inserted using \\( ... \\) only.
         CRITICAL MATH FORMATTING RULE FOR VARIATION TABLES (តារាងអថេរភាព):
         You MUST NEVER use markdown tables or plain text with "|" characters. 
         You MUST use the LaTeX \\begin{array} environment with alternating columns for values and signs.

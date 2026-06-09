@@ -74,7 +74,8 @@ export async function generateAnswer() {
     display.innerText = '';
     loader.style.display = 'block';
     answerArea.style.display = 'block';
-
+    const generateBtn = document.querySelector('[data-action="generateAnswer"]');
+    if (generateBtn) generateBtn.disabled = true;
     try {
         const answer = IS_TESTING
             ? await mockDelay(MOCK_ANSWER)
