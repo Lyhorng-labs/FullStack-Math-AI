@@ -10,7 +10,12 @@ const PORT = process.env.PORT;
 
 const app = express(); 
 app.set('trust proxy', 1); // trust ONE proxy (e.g. Render's load balancer) so req.ip is the real client IP
-app.use(cors());
+app.use(cors({
+  origin: 'https://fullstack-math-ai.pages.dev',
+  methods: ['GET', 'POST'],
+  credentials: true
+
+}));
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
 const aiRateLimit= rateLimit({
