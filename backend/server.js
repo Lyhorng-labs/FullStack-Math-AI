@@ -11,7 +11,7 @@ const PORT = process.env.PORT;
 const app = express(); 
 app.set('trust proxy', 1); // trust ONE proxy (e.g. Render's load balancer) so req.ip is the real client IP
 app.use(cors({
-  origin: 'https://fullstack-math-ai.pages.dev',
+  origin: 'https://0491de0a.fullstack-math-ai.pages.dev',
   methods: ['GET', 'POST'],
   credentials: true
 
