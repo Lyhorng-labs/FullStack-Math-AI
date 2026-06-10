@@ -226,7 +226,7 @@ function clearErrors() {
 async function handleGoogleAuth(){
     const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `http://localhost:5500/frontend/index.html` }
+        options: { redirectTo: window.location.origin + window.location.pathname }
     });
     if (error) showToast(`Google sign-in failed: ${error.message}`);
 }
