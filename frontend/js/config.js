@@ -1,4 +1,4 @@
-export const API_BASE = 'http://localhost:4000';
+export const API_BASE = 'https://fullstack-math-ai.onrender.com';
 
 export const IS_TESTING = false;
 
