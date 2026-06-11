@@ -47,6 +47,8 @@ router.post("/log-analytics", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized: Missing user ID." });
     }
 
+    console.log('[geo] req.ip =', req.ip, '| x-forwarded-for =', req.headers['x-forwarded-for']);
+
     await logAnalytics({
       userId,
       ip: req.ip
