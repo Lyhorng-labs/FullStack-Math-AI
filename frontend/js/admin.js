@@ -208,44 +208,59 @@ function renderWorldMap(activity) {
         charts.worldMap = null;
     }
 
-    const counts = {};
+    // Group sessions by location: use the exact lat/lng when available,
+    // otherwise fall back to the country centroid (older rows without coordinates).
+    const spots = {};
     activity.forEach(a => {
-        const code = (a.country || '').toUpperCase().trim();
-        if (!code || code === 'UNKNOWN') return;
-        counts[code] = (counts[code] || 0) + 1;
+        let lat = typeof a.latitude === 'number' ? a.latitude : null;
+        let lng = typeof a.longitude === 'number' ? a.longitude : null;
+        let label;
+
+        if (lat !== null && lng !== null) {
+            label = [a.region, a.country]
+                .filter(v => v && v !== 'Unknown')
+                .join(', ') || 'Unknown location';
+        } else {
+            const code = (a.country || '').toUpperCase().trim();
+            const meta = COUNTRY_COORDS[code];
+            if (!meta) return; // no coordinates and unknown country -> skip
+            lat = meta.lat; lng = meta.lng; label = meta.name;
+        }
+
+        const key = `${lat.toFixed(2)},${lng.toFixed(2)}`;
+        if (!spots[key]) spots[key] = { lat, lng, count: 0, label };
+        spots[key].count++;
     });
 
     const map = L.map(el, { worldCopyJump: true, zoomControl: true }).setView([15, 60], 2);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
-        maxZoom: 8,
+        maxZoom: 12,
         minZoom: 2
     }).addTo(map);
 
-    const entries = Object.entries(counts);
-    const max = entries.reduce((m, [, v]) => Math.max(m, v), 1);
+    const entries = Object.values(spots);
+    const max = entries.reduce((m, s) => Math.max(m, s.count), 1);
     const bounds = [];
 
-    entries.forEach(([code, count]) => {
-        const meta = COUNTRY_COORDS[code];
-        if (!meta) return;
-        const radius = 4 + Math.round((count / max) * 8);
-        L.circleMarker([meta.lat, meta.lng], {
+    entries.forEach(s => {
+        const radius = 4 + Math.round((s.count / max) * 8);
+        L.circleMarker([s.lat, s.lng], {
             radius,
             color: '#2f6bff',
             fillColor: '#2f6bff',
             fillOpacity: 0.55,
             weight: 1.5
         })
-            .bindTooltip(`${meta.name}: ${count} session${count === 1 ? '' : 's'}`, { direction: 'top' })
+            .bindTooltip(`${s.label}: ${s.count} session${s.count === 1 ? '' : 's'}`, { direction: 'top' })
             .addTo(map);
-        bounds.push([meta.lat, meta.lng]);
+        bounds.push([s.lat, s.lng]);
     });
 
     if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 4 });
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8 });
     } else if (bounds.length === 1) {
-        map.setView(bounds[0], 4);
+        map.setView(bounds[0], 8);
     }
 
     charts.worldMap = map;
