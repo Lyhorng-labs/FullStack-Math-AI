@@ -4,15 +4,16 @@ import { API_BASE } from './config.js';
 let chartInstance = null;
 
 const TOPIC_LABELS = {
+    // Keys MUST match the <option value="..."> in index.html (saved to the DB).
     Curve: 'ខ្សែកោង',
     Limit: 'លីមីត',
     Integrals: 'អាំងតេក្រាល',
-    Differentials: 'សមីការឌីផេរ៉ងស្យែល',
+    Differential_Equations: 'សមីការឌីផេរ៉ងស្យែល',
     Parabola:'ប៉ារ៉ាបូល',
     Ellipse:'អេលីប',
     Hyperbola:'អ៊ីពែបូល',
     Probability:'ប្រូបាប',
-    Vector: 'វ៉ិចទ័រ'
+    '3D Vector': 'វ៉ិចទ័រ'
 
 };
 
