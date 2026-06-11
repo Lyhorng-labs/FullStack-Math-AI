@@ -44,30 +44,25 @@ async function getExerciseHistory(userId) {
   return data || [];
 }
 
-async function lookupGeo(ip) {
-  // ipapi.co won't resolve loopback addresses, so skip the call on localhost.
-  const isLocal = !ip || ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.');
-  if (isLocal) return { country: null, region: null, lat: null, lng: null };
-
-  try {
-    const res = await fetch(`https://ipwho.is/${ip}`);
-    if (!res.ok) return { country: null, region: null, lat: null, lng: null };
-    const geo = await res.json();
-    if (!geo.success) return { country: null, region: null, lat: null, lng: null };
-    return {
-      country: geo.country_code || null,
-      region: geo.region || null,
-      lat: typeof geo.latitude === 'number' ? geo.latitude : null,
-      lng: typeof geo.longitude === 'number' ? geo.longitude : null,
-    };
-  } catch (err) {
-    console.warn("Geo lookup failed, continuing without it:", err.message);
-    return { country: null, region: null, lat: null, lng: null };
-  }
+// Cloudflare geolocates every request for free and adds the result as headers.
+// CF-IPCountry is always present; the lat/lng/region headers require the
+// "Add visitor location headers" Managed Transform to be enabled in Cloudflare.
+function geoFromHeaders(headers) {
+  const cc = headers['cf-ipcountry'];
+  // XX = unknown, T1 = Tor — treat both as no country.
+  const country = cc && cc !== 'XX' && cc !== 'T1' ? cc : null;
+  const lat = parseFloat(headers['cf-iplatitude']);
+  const lng = parseFloat(headers['cf-iplongitude']);
+  return {
+    country,
+    region: headers['cf-region'] || null,
+    lat: Number.isFinite(lat) ? lat : null,
+    lng: Number.isFinite(lng) ? lng : null,
+  };
 }
 
-async function logAnalytics({ userId, ip }) {
-  const { country, region, lat, lng } = await lookupGeo(ip);
+async function logAnalytics({ userId, geo }) {
+  const { country, region, lat, lng } = geo || {};
 
   const { error } = await supabase
     .from('admin_user_analytics')
@@ -75,8 +70,8 @@ async function logAnalytics({ userId, ip }) {
       user_id: userId,
       country: country || 'Unknown',
       region: region || 'Unknown',
-      latitude: lat,
-      longitude: lng
+      latitude: Number.isFinite(lat) ? lat : null,
+      longitude: Number.isFinite(lng) ? lng : null
     });
 
   if (error) throw error;
@@ -85,6 +80,7 @@ async function logAnalytics({ userId, ip }) {
 module.exports = {
   submitEdit,
   logAnalytics,
+  geoFromHeaders,
   getExerciseHistory,
   getTopicCounts
 };

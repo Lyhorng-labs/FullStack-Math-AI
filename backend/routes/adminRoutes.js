@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { submitEdit, logAnalytics } = require('../controllers/database');
+const { submitEdit, logAnalytics, geoFromHeaders } = require('../controllers/database');
 const { createClient } = require('@supabase/supabase-js');
 
 const supabaseAdmin = createClient(
@@ -47,13 +47,13 @@ router.post("/log-analytics", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized: Missing user ID." });
     }
 
-    // Behind Cloudflare -> Render: req.ip is Render's internal proxy IP.
-    // Cloudflare puts the real visitor IP in the cf-connecting-ip header.
-    const clientIp = req.headers['cf-connecting-ip'] || req.ip;
+    // Cloudflare geolocates the visitor and passes it via CF-* headers (free, no rate limit).
+    const geo = geoFromHeaders(req.headers);
+    console.log('[geo] country=', req.headers['cf-ipcountry'], 'lat=', req.headers['cf-iplatitude'], 'lng=', req.headers['cf-iplongitude']);
 
     await logAnalytics({
       userId,
-      ip: clientIp
+      geo
     });
 
     res.json({ message: "Analytics logged successfully!" });
