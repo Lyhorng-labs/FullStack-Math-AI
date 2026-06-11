@@ -10,15 +10,16 @@ const PORT = process.env.PORT;
 
 const app = express(); 
 app.set('trust proxy', 1); // trust ONE proxy (e.g. Render's load balancer) so req.ip is the real client IP
+app.get('/ping', (req, res) => {
+  res.status(200).send('pong');
+});
 app.use(cors({
   origin: 'https://fullstack-math-ai.pages.dev',
   methods: ['GET', 'POST', 'PATCH'],
   credentials: true
 
 }));
-app.get('/ping', (req, res) => {
-  res.status(200).send('pong');
-});
+
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
 const aiRateLimit= rateLimit({
