@@ -20,7 +20,7 @@ const SHARED_RULES =`
 `;
 //Choosing the brain
 const model = genAI.getGenerativeModel({
-    model: "gemini-3-flash-preview",
+    model: "gemini-2.5-flash",
     systemInstruction: SHARED_RULES,
 });
 

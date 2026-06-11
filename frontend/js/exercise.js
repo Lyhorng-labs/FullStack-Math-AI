@@ -45,12 +45,18 @@ export async function generateExercise() {
     if (generateBtn) generateBtn.disabled = true;
 
     try {
-        const exercise = IS_TESTING
-            ? await mockDelay(MOCK_EXERCISE)
-            : (await fetchExercise({ topic, difficulty })).exercise;
+        const res = IS_TESTING
+            ? { exercise: await mockDelay(MOCK_EXERCISE) }
+            : await fetchExercise({ topic, difficulty });
 
-        state.currentExercise = exercise;
-        display.innerText = exercise;
+        if (res.error || !res.exercise) {
+            display.innerText = res.error || 'Could not generate exercise.';
+            showToast(res.error || 'Could not generate exercise.');
+            return;
+        }
+
+        state.currentExercise = res.exercise;
+        display.innerText = res.exercise;
         typeset(display);
     } catch (err) {
         display.innerText = 'Error: Could not connect to server.';
