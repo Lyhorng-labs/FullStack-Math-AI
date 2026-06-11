@@ -16,6 +16,9 @@ app.use(cors({
   credentials: true
 
 }));
+app.get('/ping', (req, res) => {
+  res.status(200).send('pong');
+});
 app.use(express.json()); // work as a translator by intercept, check, translate, attach
 
 const aiRateLimit= rateLimit({
