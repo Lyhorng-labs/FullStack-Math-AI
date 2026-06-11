@@ -38,6 +38,11 @@ router.post("/generate-exercise", async (req, res) => {
         error: "The AI is taking a short break (Rate Limit): Please try again in 1 minute!"
       });
     }
+    if (error.status === 503 || error.message?.includes("503")) {
+      return res.status(503).json({
+        error: "The AI is busy right now (high demand). Please click Generate again in a moment."
+      });
+    }
     res.status(500).json({ error: "Failed to generate exercise" }); // 500 server error
   }
 });
@@ -52,6 +57,11 @@ router.post("/generate-answer", async (req, res) => {
     if (error.status === 429 || error.message?.includes("429")) {
       return res.status(429).json({
         error: "The AI is taking a short break (Rate Limit): Please try again in 1 minute!"
+      });
+    }
+    if (error.status === 503 || error.message?.includes("503")) {
+      return res.status(503).json({
+        error: "The AI is busy right now (high demand). Please click Generate again in a moment."
       });
     }
     res.status(500).json({ error: "Failed to generate answer" });
