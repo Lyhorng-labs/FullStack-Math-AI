@@ -339,6 +339,14 @@ html, body {
     line-height: 1.7;
     padding: 8px 0 16px;
     color: var(--text-main);
+    overflow-wrap: break-word;
+}
+/* Let wide display equations scroll horizontally instead of overflowing the
+   box. Applies everywhere MathJax renders (answer area + chatbot messages). */
+mjx-container[display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
 }
 .math-view[contenteditable="true"] {
     outline: 2px dashed var(--success);
@@ -923,7 +931,8 @@ select:focus-visible {
     border-radius: 14px;
     font-size: 0.95rem;
     line-height: 1.55;
-    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 .chat-msg.user {
     align-self: flex-end;

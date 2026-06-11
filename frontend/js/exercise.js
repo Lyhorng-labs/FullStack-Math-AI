@@ -1,6 +1,6 @@
 import { IS_TESTING, MOCK_DELAY_MS } from './config.js';
 import { state } from './state.js';
-import { typeset } from './mathjax.js';
+import { typeset, unwrapStrayText } from './mathjax.js';
 import { fetchExercise, fetchAnswer } from './api.js';
 import { isLoggedIn, openAuth } from './auth.js';
 import { showToast } from './toast.js';
@@ -111,7 +111,7 @@ export async function generateAnswer() {
             }
         }
 
-        display.innerText = textPart;
+        display.innerText = unwrapStrayText(textPart);
         typeset(display);
         if (spec && graphEl) renderGraph(spec, graphEl);
     } catch (err) {

@@ -1,5 +1,5 @@
 import { state } from './state.js';
-import { typeset } from './mathjax.js';
+import { typeset, unwrapStrayText } from './mathjax.js';
 import { fetchExplanation } from './api.js';
 import { IS_TESTING, MOCK_DELAY_MS } from './config.js';
 
@@ -180,7 +180,7 @@ function appendAssistantMessage(text) {
     if (!list) return;
     const msg = document.createElement('div');
     msg.className = 'chat-msg assistant';
-    msg.textContent = text;
+    msg.textContent = unwrapStrayText(text);
     list.appendChild(msg);
     typeset(msg);
     list.scrollTop = list.scrollHeight;
