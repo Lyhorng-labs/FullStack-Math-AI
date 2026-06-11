@@ -59,6 +59,28 @@ router.post("/log-analytics", async (req, res) => {
   }
 });
 
+// Heartbeat: upsert last_active so online/offline status works. Uses the
+// service role (bypasses RLS) and upsert (creates the profile row if missing).
+router.post("/ping", async (req, res) => {
+  try {
+    const { userId } = req.body;
+    if (!userId) return res.status(400).json({ error: "Missing user ID." });
+
+    const { error } = await supabaseAdmin
+      .from('profiles')
+      .upsert({ id: userId, last_active: new Date().toISOString() }, { onConflict: 'id' });
+
+    if (error) {
+      console.error("Ping upsert failed:", error.message);
+      return res.status(500).json({ error: "Failed to update heartbeat." });
+    }
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Ping error:", error.message);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get('/check', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });

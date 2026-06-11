@@ -82,11 +82,15 @@ export function initAuth(){
 
 async function updateLastSeen() {
     if (!currentSession) return;
-    const { error } = await supabase
-        .from('profiles')
-        .update({ last_active: new Date().toISOString() })
-        .eq('id', currentSession.user.id);
-    if (error) console.error('Heartbeat (last_active) update failed:', error.message);
+    try {
+        await fetch(`${API_BASE}/api/admin/ping`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: currentSession.user.id })
+        });
+    } catch (error) {
+        console.warn('Heartbeat ping failed. Ignoring.', error.message);
+    }
 }
 
 function updateAuthUI(loggedIn){
