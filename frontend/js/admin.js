@@ -475,6 +475,16 @@ function topicCounts(rawTopics) {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
 }
 
+// Supabase returns naive timestamps (no "Z") when the column is `timestamp`
+// without time zone. Treat those as UTC so they aren't misread as local time
+// (which would make a fresh heartbeat look hours old → always "Offline").
+function parseTimestamp(s) {
+    if (typeof s === 'string' && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(s)) {
+        return new Date(s.replace(' ', 'T') + 'Z');
+    }
+    return new Date(s);
+}
+
 function buildStudentRows(data) {
     const stats = data.studentStats || [];
     const users = data.users || [];
@@ -495,7 +505,7 @@ function buildStudentRows(data) {
             const u = userById.get(s.user_id) || {};
             let isOnline = false;
             if(u.last_seen){
-                const lastSeenDate = new Date(u.last_seen);
+                const lastSeenDate = parseTimestamp(u.last_seen);
                 const differenceInMinutes = (now - lastSeenDate) / (1000 * 60);
                 isOnline = differenceInMinutes <= 5;
             }

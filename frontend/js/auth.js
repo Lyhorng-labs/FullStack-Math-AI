@@ -82,10 +82,11 @@ export function initAuth(){
 
 async function updateLastSeen() {
     if (!currentSession) return;
-    await supabase
+    const { error } = await supabase
         .from('profiles')
         .update({ last_active: new Date().toISOString() })
         .eq('id', currentSession.user.id);
+    if (error) console.error('Heartbeat (last_active) update failed:', error.message);
 }
 
 function updateAuthUI(loggedIn){
