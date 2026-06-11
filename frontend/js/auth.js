@@ -56,6 +56,7 @@ export function initAuth(){
         updateAuthUI(currentSession !== null);
 
         if (currentSession) {
+            updateLastSeen(); // mark online right away, don't wait for the interval
             if (await redirectIfAdmin(currentSession.access_token)) return;
             trackUserSession();
         }
@@ -68,13 +69,15 @@ export function initAuth(){
         loadDashboard();
 
         if (currentSession && event === 'SIGNED_IN') {
+            updateLastSeen(); // mark online right away, don't wait for the interval
             if (await redirectIfAdmin(currentSession.access_token)) return;
             trackUserSession();
         }
     });
 
-    // Update "last seen" every 5 minutes while the user is logged in
-    setInterval(updateLastSeen, 300000);
+    // Refresh "last seen" every 2 minutes — must be shorter than the 5-min
+    // "online" window so a logged-in user's heartbeat never goes stale.
+    setInterval(updateLastSeen, 120000);
 }
 
 async function updateLastSeen() {
