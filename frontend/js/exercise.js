@@ -83,10 +83,17 @@ export async function generateAnswer() {
     const generateBtn = document.querySelector('[data-action="generateAnswer"]');
     if (generateBtn) generateBtn.disabled = true;
     try {
-        const answer = IS_TESTING
-            ? await mockDelay(MOCK_ANSWER)
-            : (await fetchAnswer(state.currentExercise)).answer;
+        const res = IS_TESTING
+            ? { answer: await mockDelay(MOCK_ANSWER) }
+            : await fetchAnswer(state.currentExercise);
 
+        if (res.error || !res.answer) {
+            display.innerText = res.error || 'Could not generate answer.';
+            showToast(res.error || 'Could not generate answer.');
+            return;
+        }
+
+        const answer = res.answer;
         state.currentAnswer = answer;
 
         const graphEl = document.getElementById('answerGraph');
@@ -112,6 +119,7 @@ export async function generateAnswer() {
         console.error(err);
     } finally {
         loader.style.display = 'none';
+        if (generateBtn) generateBtn.disabled = false; // re-enable when done
     }
 }
 
