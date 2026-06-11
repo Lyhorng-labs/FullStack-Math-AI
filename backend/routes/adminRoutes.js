@@ -16,7 +16,8 @@ async function requireAdmin(req, res, next) {
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   if (error || !data?.user) return res.status(401).json({ error: 'Invalid session' });
 
-  if (data.user.email !== process.env.ADMIN_EMAIL) {
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (data.user.email?.trim().toLowerCase() !== adminEmail) {
     return res.status(403).json({ error: 'Not an admin' });
   }
   req.adminUser = data.user;
