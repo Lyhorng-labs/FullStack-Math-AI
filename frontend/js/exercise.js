@@ -58,6 +58,9 @@ export async function generateExercise() {
         state.currentExercise = res.exercise;
         display.innerText = res.exercise;
         typeset(display);
+        // New exercise -> allow generating its answer again.
+        const answerBtn = document.querySelector('[data-action="generateAnswer"]');
+        if (answerBtn) answerBtn.disabled = false;
     } catch (err) {
         display.innerText = 'Error: Could not connect to server.';
         console.error(err);
@@ -82,6 +85,7 @@ export async function generateAnswer() {
     answerArea.style.display = 'block';
     const generateBtn = document.querySelector('[data-action="generateAnswer"]');
     if (generateBtn) generateBtn.disabled = true;
+    let success = false; // keep the button disabled only once the answer shows
     try {
         const res = IS_TESTING
             ? { answer: await mockDelay(MOCK_ANSWER) }
@@ -114,12 +118,14 @@ export async function generateAnswer() {
         display.innerText = unwrapStrayText(textPart);
         typeset(display);
         if (spec && graphEl) renderGraph(spec, graphEl);
+        success = true;
     } catch (err) {
         display.innerText = 'Error: Could not generate answer.';
         console.error(err);
     } finally {
         loader.style.display = 'none';
-        if (generateBtn) generateBtn.disabled = false; // re-enable when done
+        // Stay disabled once the answer is shown; re-enable so they can retry on failure.
+        if (generateBtn) generateBtn.disabled = success;
     }
 }
 

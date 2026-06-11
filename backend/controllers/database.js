@@ -47,19 +47,13 @@ async function getExerciseHistory(userId) {
 async function lookupGeo(ip) {
   // ipapi.co won't resolve loopback addresses, so skip the call on localhost.
   const isLocal = !ip || ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.');
-  if (isLocal) {
-    console.log('[geo] skipping local IP:', ip);
-    return { country: null, region: null, lat: null, lng: null };
-  }
+  if (isLocal) return { country: null, region: null, lat: null, lng: null };
 
   try {
     const res = await fetch(`https://ipwho.is/${ip}`);
     if (!res.ok) return { country: null, region: null, lat: null, lng: null };
     const geo = await res.json();
-    if (!geo.success) {
-      console.log('[geo] lookup failed for IP:', ip, '->', geo.message);
-      return { country: null, region: null, lat: null, lng: null };
-    }
+    if (!geo.success) return { country: null, region: null, lat: null, lng: null };
     return {
       country: geo.country_code || null,
       region: geo.region || null,

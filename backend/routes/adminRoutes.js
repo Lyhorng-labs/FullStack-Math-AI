@@ -47,11 +47,13 @@ router.post("/log-analytics", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized: Missing user ID." });
     }
 
-    console.log('[geo] req.ip =', req.ip, '| x-forwarded-for =', req.headers['x-forwarded-for']);
+    // Behind Cloudflare -> Render: req.ip is Render's internal proxy IP.
+    // Cloudflare puts the real visitor IP in the cf-connecting-ip header.
+    const clientIp = req.headers['cf-connecting-ip'] || req.ip;
 
     await logAnalytics({
       userId,
-      ip: req.ip
+      ip: clientIp
     });
 
     res.json({ message: "Analytics logged successfully!" });
