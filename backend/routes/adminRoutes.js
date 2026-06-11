@@ -78,7 +78,7 @@ router.get('/dashboard-stats', requireAdmin, async (req, res)=>{
     //fetch daily activity + regions (single source)
     const { data: activityData, error: activityError }= await supabaseAdmin
       .from('admin_user_analytics')
-      .select('user_id, session_start, region, country');
+      .select('user_id, session_start, region, country, latitude, longitude');
 
     //fetch auth users (email + banned flag) for the student table
     const { data: usersData, error: usersError } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });

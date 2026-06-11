@@ -47,28 +47,36 @@ async function getExerciseHistory(userId) {
 async function lookupGeo(ip) {
   // ipapi.co won't resolve loopback addresses, so skip the call on localhost.
   const isLocal = !ip || ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.');
-  if (isLocal) return { country: null, region: null };
+  if (isLocal) return { country: null, region: null, lat: null, lng: null };
 
   try {
-    const res = await fetch(`https://ipapi.co/${ip}/json/`);
-    if (!res.ok) return { country: null, region: null };
+    const res = await fetch(`https://ipwho.is/${ip}`);
+    if (!res.ok) return { country: null, region: null, lat: null, lng: null };
     const geo = await res.json();
-    return { country: geo.country_code || null, region: geo.region || null };
+    if (!geo.success) return { country: null, region: null, lat: null, lng: null };
+    return {
+      country: geo.country_code || null,
+      region: geo.region || null,
+      lat: typeof geo.latitude === 'number' ? geo.latitude : null,
+      lng: typeof geo.longitude === 'number' ? geo.longitude : null,
+    };
   } catch (err) {
     console.warn("Geo lookup failed, continuing without it:", err.message);
-    return { country: null, region: null };
+    return { country: null, region: null, lat: null, lng: null };
   }
 }
 
 async function logAnalytics({ userId, ip }) {
-  const { country, region } = await lookupGeo(ip);
+  const { country, region, lat, lng } = await lookupGeo(ip);
 
   const { error } = await supabase
     .from('admin_user_analytics')
     .insert({
       user_id: userId,
       country: country || 'Unknown',
-      region: region || 'Unknown'
+      region: region || 'Unknown',
+      latitude: lat,
+      longitude: lng
     });
 
   if (error) throw error;
