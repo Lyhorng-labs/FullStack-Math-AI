@@ -103,17 +103,7 @@ export async function generateAnswer() {
         const graphEl = document.getElementById('answerGraph');
         if (graphEl) graphEl.innerHTML = '';
 
-        const match = answer.match(/```graph\s*([\s\S]+?)```/);
-        let textPart = answer;
-        let spec = null;
-        if (match) {
-            try {
-                spec = JSON.parse(match[1].trim());
-                textPart = answer.replace(match[0], '').trim();
-            } catch (e) {
-                console.warn('Bad graph JSON from Gemini:', e);
-            }
-        }
+        const { textPart, spec } = extractGraph(answer);
 
         display.innerText = unwrapStrayText(textPart);
         typeset(display);
@@ -152,6 +142,27 @@ function mockDelay(value) {
     return new Promise((resolve) => setTimeout(() => resolve(value), MOCK_DELAY_MS));
 }
 
+
+function extractGraph(answer) {
+    const match = answer.match(/```(?:graph|json)?\s*([\s\S]*?)```/i)
+        || answer.match(/```(?:graph|json)?\s*(\{[\s\S]*\})\s*$/i);
+    if (!match) return { textPart: answer, spec: null };
+
+    const body = match[1].trim();
+    // Only treat it as a graph fence if the body is a JSON object; otherwise
+    // leave the answer untouched (don't swallow unrelated fenced text).
+    if (!body.startsWith('{')) return { textPart: answer, spec: null };
+
+    const textPart = answer.replace(match[0], '').trim();
+    let spec = null;
+    try {
+        spec = JSON.parse(body.replace(/,\s*([}\]])/g, '$1')); // tolerate trailing commas
+    } catch (e) {
+        console.warn('Bad graph JSON from Gemini:', e);
+    }
+    return { textPart, spec };
+}
+
 function renderGraph(spec, target) {
     if (typeof functionPlot === 'undefined') {
         console.warn('function-plot library not loaded');
@@ -182,11 +193,15 @@ function renderGraph(spec, target) {
         });
     }
 
+    // Size the graph to its container so it never overflows on narrow screens.
+    const width = Math.min(520, Math.floor(target.clientWidth) || 520);
+    const height = Math.round(width * (360 / 520));
+
     try {
         functionPlot({
             target,
-            width: 520,
-            height: 360,
+            width,
+            height,
             grid: settings.grid !== false,
             xAxis: { domain: settings.x_range || [-5, 5] },
             yAxis: { domain: settings.y_range || [-5, 5] },

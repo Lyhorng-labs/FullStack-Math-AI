@@ -348,6 +348,15 @@ mjx-container[display="true"] {
     overflow-y: hidden;
     max-width: 100%;
 }
+/* Keep the rendered curve inside its card on small screens. */
+#answerGraph {
+    max-width: 100%;
+    overflow-x: auto;
+}
+#answerGraph svg {
+    max-width: 100%;
+    height: auto;
+}
 .math-view[contenteditable="true"] {
     outline: 2px dashed var(--success);
     background: var(--edit-bg);
