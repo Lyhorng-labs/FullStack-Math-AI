@@ -132,6 +132,11 @@ async function generateAnswer(exercise){
         NOTE:
         ANSWER LINE BY LINE FOR READABILITY,  DON'T JUST ANSWER IN ONE PARAGRAPH.
 
+        FORMATTING RULE (for mobile screens):
+        For any standalone equation or full calculation on its own line, use DISPLAY math with double dollar signs ($$ ... $$), NOT inline ($ ... $).
+        Reserve inline $...$ ONLY for short symbols or variables mentioned inside a Khmer sentence (e.g. "តម្លៃ $x_1$").
+        This keeps long equations from overflowing the screen on phones.
+
         GRAPH RULE:
         IF the exercise asks to draw/sketch a curve,or Barabola, or Ellipse, or Hyperbola, append a fenced JSON block at the VERY END of your answer, in this exact format (no extra text inside the fence, only valid JSON):
         \`\`\`graph

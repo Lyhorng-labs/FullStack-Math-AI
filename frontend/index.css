@@ -64,6 +64,8 @@ html, body {
     padding: 0 !important;
     width: 100%;
     height: 100%;
+    max-width: 100%;
+    overflow-x: hidden; /* a wide equation must never make the whole page scroll sideways */
     display: block;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--text-main);
@@ -341,12 +343,15 @@ html, body {
     color: var(--text-main);
     overflow-wrap: break-word;
 }
-/* Let wide display equations scroll horizontally instead of overflowing the
-   box. Applies everywhere MathJax renders (answer area + chatbot messages). */
-mjx-container[display="true"] {
+/* Let wide equations scroll horizontally inside their own box instead of
+   overflowing the card. Applies to BOTH inline ($...$) and display ($$...$$)
+   math — long inline equations are the main cause of mobile overflow since
+   MathJax never line-wraps them. Applies everywhere MathJax renders
+   (answer area + chatbot messages). */
+mjx-container {
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-    max-width: 100%;
 }
 /* Keep the rendered curve inside its card on small screens. */
 #answerGraph {
