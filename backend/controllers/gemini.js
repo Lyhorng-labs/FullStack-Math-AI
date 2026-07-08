@@ -145,9 +145,10 @@ async function generateAnswer(exercise){
 
         FORMATTING RULE (for mobile screens):
         NEVER use dollar signs ($ or $$) for math. This site only renders \\( ... \\) and \\[ ... \\].
+        NEVER use Markdown: no **bold**, no "*" bullets, no "#" headings. Write plain Khmer prose.
         For any standalone equation or full calculation on its own line, use DISPLAY math \\[ ... \\], NOT inline.
         Reserve inline \\( ... \\) ONLY for short symbols or variables mentioned inside a Khmer sentence (e.g. "តម្លៃ \\(x_1\\)").
-        This keeps long equations from overflowing the screen on phones.
+        Keep each equation SHORT so it fits a narrow phone screen: put every "=" step on its OWN line as a separate \\[ ... \\] block. Do NOT chain several "=" on one long line.
 
         GRAPH RULE:
         IF the exercise asks to draw/sketch a curve,or Barabola, or Ellipse, or Hyperbola, append a fenced JSON block at the VERY END of your answer, in this exact format (no extra text inside the fence, only valid JSON):
