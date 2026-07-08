@@ -29,6 +29,21 @@ const supabase=createClient(
     process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+
+async function generateWithRetry(prompt, retries = 2) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            const result = await model.generateContent(prompt);
+            return (await result.response).text();
+        } catch (err) {
+            const transient = err.status === 503 || err.status === 429 ||
+                /overload|unavailable|rate limit|try again/i.test(err.message || '');
+            if (!transient || attempt >= retries) throw err;
+            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+        }
+    }
+}
+
 async function generateExercise(userId, topic, difficulty){
     
     //Fetch recent history
@@ -68,9 +83,7 @@ async function generateExercise(userId, topic, difficulty){
         Else if the Topic is Curve, the exercise should be in exponential or polynormial or Logarithm or Natural Log in one of this form: Polynormial or Fraction
         
     `;
-    const result=await model.generateContent(prompt);
-    const response=await result.response;
-    const finalExerciseText= response.text();
+    const finalExerciseText= await generateWithRetry(prompt);
 
     const { error: insertError } = await supabase
         .from('exercise_history')
@@ -115,9 +128,7 @@ async function explainSelection(selection, context, history) {
     Now answer directly:
     `;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    return response.text();
+    return generateWithRetry(prompt);
 }
 
 async function generateAnswer(exercise){
@@ -133,8 +144,9 @@ async function generateAnswer(exercise){
         ANSWER LINE BY LINE FOR READABILITY,  DON'T JUST ANSWER IN ONE PARAGRAPH.
 
         FORMATTING RULE (for mobile screens):
-        For any standalone equation or full calculation on its own line, use DISPLAY math with double dollar signs ($$ ... $$), NOT inline ($ ... $).
-        Reserve inline $...$ ONLY for short symbols or variables mentioned inside a Khmer sentence (e.g. "តម្លៃ $x_1$").
+        NEVER use dollar signs ($ or $$) for math. This site only renders \\( ... \\) and \\[ ... \\].
+        For any standalone equation or full calculation on its own line, use DISPLAY math \\[ ... \\], NOT inline.
+        Reserve inline \\( ... \\) ONLY for short symbols or variables mentioned inside a Khmer sentence (e.g. "តម្លៃ \\(x_1\\)").
         This keeps long equations from overflowing the screen on phones.
 
         GRAPH RULE:
@@ -159,7 +171,7 @@ async function generateAnswer(exercise){
         You MUST use the LaTeX \\begin{array} environment with alternating columns for values and signs.
         For asymptotes, use "||" directly inside the cell.
         Use this EXACT template structure:
-        $$
+        \\[
         \\begin{array}{|c|ccccccccc|}
         \\hline
         x & -\\infty & & 1 & & 2 & & 3 & & +\\infty \\\\
@@ -169,11 +181,9 @@ async function generateAnswer(exercise){
         f(x) & -\\infty & \\nearrow & 1 & \\searrow & -\\infty \\, || \\, +\\infty & \\searrow & 5 & \\nearrow & +\\infty \\\\
         \\hline
         \\end{array}
-        $$
+        \\]
     `;
-    const result=await model.generateContent(prompt);
-    const response=await result.response;
-    return response.text();
+    return generateWithRetry(prompt);
 }
 module.exports={
     generateExercise,

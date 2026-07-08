@@ -1,6 +1,6 @@
 import { IS_TESTING, MOCK_DELAY_MS } from './config.js';
 import { state } from './state.js';
-import { typeset, unwrapStrayText } from './mathjax.js';
+import { typeset, unwrapStrayText, normalizeMath } from './mathjax.js';
 import { fetchExercise, fetchAnswer } from './api.js';
 import { isLoggedIn, openAuth } from './auth.js';
 import { showToast } from './toast.js';
@@ -56,7 +56,7 @@ export async function generateExercise() {
         }
 
         state.currentExercise = res.exercise;
-        display.innerText = res.exercise;
+        display.innerText = normalizeMath(res.exercise);
         typeset(display);
         // New exercise -> allow generating its answer again.
         const answerBtn = document.querySelector('[data-action="generateAnswer"]');
@@ -105,7 +105,7 @@ export async function generateAnswer() {
 
         const { textPart, spec } = extractGraph(answer);
 
-        display.innerText = unwrapStrayText(textPart);
+        display.innerText = unwrapStrayText(normalizeMath(textPart));
         typeset(display);
         if (spec && graphEl) renderGraph(spec, graphEl);
         success = true;

@@ -541,6 +541,8 @@ select:focus-visible {
     .card { padding: 20px; }
     .control-row { flex-direction: column; align-items: stretch; }
     .btn-primary { width: 100%; }
+    /* Smaller math on phones so wide equations/tables fit before they must scroll. */
+    .math-container { font-size: 1rem; line-height: 1.6; }
 }
 /* Progress Tab Layout */
 .stats-grid {
