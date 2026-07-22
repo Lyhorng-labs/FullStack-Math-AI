@@ -738,7 +738,9 @@ select:focus-visible {
     background: transparent;
     border: none;
     padding: 4px 8px;
-    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     line-height: 1;
     cursor: pointer;
     color: var(--text-muted);
