@@ -3,6 +3,11 @@
 A web app that generates Khmer-language Grade 12 math exercises and step-by-step
 solutions using AI, with progress tracking and an admin dashboard.
 
+
+**Demo video:** https://youtu.be/aJINhGrE-V4
+
+**Live demo:** https://fullstack-math-ai.pages.dev  — hosted on a free tier, so the first request may take ~40 seconds to wake the server.
+
 ## Features
 
 - **Exercise generation** by topic (Curve, Limit, Integrals, Differential Equations)
